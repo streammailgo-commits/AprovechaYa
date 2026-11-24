@@ -1,0 +1,12 @@
+[
+  {
+    "id": "RES001",
+    "consumidorId": "PER001",
+    "ofertaId": "OFE001",
+    "cantidad": 2,
+    "precioUnitario": 10000,
+    "fechaReserva": "2026-11-24T10:00:00",
+    "codigoReserva": "ABC123",
+    "estado": "pendiente"
+  }
+]

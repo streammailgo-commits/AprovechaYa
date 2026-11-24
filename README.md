@@ -2,6 +2,24 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
+## Datos locales
+
+Los datos iniciales están en `src/assets/data/` y se copian al paquete web/móvil como archivos JSON. `JsonDataService` los carga con tipos definidos en `src/app/data/data.models.ts`.
+
+Los cambios guardados por la aplicación se almacenan en LocalStorage del dispositivo y prevalecen sobre los JSON iniciales. Este almacenamiento es local a cada navegador o instalación; no sincroniza datos entre usuarios ni dispositivos y no modifica los archivos incluidos en el paquete. Para reiniciar una colección, elimina su clave `aprovechaya:<colección>` del almacenamiento local.
+
+`preferencias.json` empieza vacío; el tipo `Preferencia` define una estructura inicial por perfil con categorías favoritas, ofertas favoritas y notificaciones. La página de ofertas guarda los favoritos en LocalStorage mediante el servicio JSON.
+
+## Navegación de ofertas
+
+La ruta `/main` es la entrada inicial y no requiere inicio de sesión. El botón **Quiero comprar** abre `/ofertas`. Esa página obtiene perfiles, categorías, establecimientos, ofertas y preferencias desde `JsonDataService`; la búsqueda y los filtros se generan con esos datos. Si agregas la imagen indicada por `ofertas.json` en `src/assets/images/ofertas/caja.png`, se mostrará en la tarjeta.
+
+## Android
+
+Capacitor usa `dist/AprovechaYa/browser` como contenido web. Ejecuta `npm run build` y luego `npm run cap:sync` antes de abrir la carpeta `android` en Android Studio. La APK de depuración se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+El icono de la aplicación y el favicon web usan `public/icon.svg`. Para regenerar los recursos de Android, ejecuta `npm run assets:android`.
+
 ## Development server
 
 To start a local development server, run:

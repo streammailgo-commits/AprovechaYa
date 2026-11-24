@@ -1,0 +1,12 @@
+[
+  {
+    "id": "EST001",
+    "perfilId": "PER002",
+    "nombre": "Panadería El Trigal",
+    "ubicacion": {
+      "direccion": "Calle 10 # 20-30",
+      "latitud": 4.60971,
+      "longitud": -74.08175
+    }
+  }
+]

@@ -1,0 +1,63 @@
+<main class="welcome-layout">
+  <header class="site-header" aria-label="Encabezado">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.5 5.2c-7.2.1-12.2 3-12.7 8.4-.2 2.2 1.1 3.8 3.3 3.8 5.2 0 9.1-5.6 9.4-12.2Z"/>
+          <path d="M7.8 18.1c2.4-3.2 5.2-5.8 8.5-8" fill="none" stroke="#edf9dc" stroke-linecap="round" stroke-width="1.2"/>
+        </svg>
+      </span>
+      <span>Aprovecha<span class="brand-accent">Ya</span></span>
+    </div>
+  </header>
+
+  <section class="hero" aria-hidden="true">
+    <span class="cart-mark">
+      <svg class="cart-icon" viewBox="0 0 24 24">
+        <path d="M6.5 8.5h11l-1.1 8.2H7.6L6.5 8.5Z"/>
+        <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+      </svg>
+    </span>
+  </section>
+
+  <section class="welcome-panel">
+    <p class="eyebrow">BIENVENIDO</p>
+    <h1>¿Cómo quieres<br>aprovechar hoy?</h1>
+    <p class="subtitle">Elige tu perfil. Podrás cambiarlo más adelante.</p>
+
+    <div class="options">
+      <a class="option-card" routerLink="/ofertas">
+        <span class="option-icon people-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.1"/>
+            <path d="M6.7 18v-1.2c0-2.6 2.4-4.3 5.3-4.3s5.3 1.7 5.3 4.3V18"/>
+          </svg>
+        </span>
+        <span class="option-copy">
+          <strong>Quiero comprar</strong>
+          <small>Encuentra descuentos e incorpora más</small>
+        </span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7"/>
+        </svg>
+      </a>
+
+      <button class="option-card" type="button" disabled>
+        <span class="option-icon commerce-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 9h14l-1 10H6L5 9Z"/>
+            <path d="M8 9V7.4C8 5.5 9.7 4 12 4s4 1.5 4 3.4V9"/>
+            <path d="M9 13h6"/>
+          </svg>
+        </span>
+        <span class="option-copy">
+          <strong>Soy un comercio</strong>
+          <small>Publica y gestiona tus descuentos</small>
+        </span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+</main>

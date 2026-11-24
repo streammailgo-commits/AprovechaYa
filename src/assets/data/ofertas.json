@@ -1,0 +1,15 @@
+[
+  {
+    "id": "OFE001",
+    "establecimientoId": "EST001",
+    "categoriaId": "CAT001",
+    "nombre": "Caja sorpresa",
+    "descripcion": "Productos variados de panadería",
+    "precioOriginal": 20000,
+    "precioOferta": 10000,
+    "cantidadDisponible": 5,
+    "horaLimiteRecogida": "18:00",
+    "imagen": "assets/images/ofertas/caja.png",
+    "estado": "publicada"
+  }
+]

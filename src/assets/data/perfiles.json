@@ -1,0 +1,12 @@
+[
+  {
+    "id": "PER001",
+    "tipo": "consumidor",
+    "nombre": "Juan Pérez"
+  },
+  {
+    "id": "PER002",
+    "tipo": "comerciante",
+    "nombre": "Carlos Gómez"
+  }
+]

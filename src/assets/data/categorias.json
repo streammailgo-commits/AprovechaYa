@@ -1,0 +1,14 @@
+[
+  {
+    "id": "CAT001",
+    "nombre": "Panadería"
+  },
+  {
+    "id": "CAT002",
+    "nombre": "Almuerzos"
+  },
+  {
+    "id": "CAT003",
+    "nombre": "Postres"
+  }
+]

@@ -1,0 +1,192 @@
+<div class="offers-page">
+  <header class="offers-header">
+    <div class="page-container offers-header-content">
+      <a class="brand" routerLink="/main" aria-label="AprovechaYa, inicio">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.5 5.2c-7.2.1-12.2 3-12.7 8.4-.2 2.2 1.1 3.8 3.3 3.8 5.2 0 9.1-5.6 9.4-12.2Z"/>
+            <path d="M7.8 18.1c2.4-3.2 5.2-5.8 8.5-8" fill="none" stroke="#edf9dc" stroke-linecap="round" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span>Aprovecha<span class="brand-accent">Ya</span></span>
+      </a>
+      <button class="notification-button" type="button" aria-label="Notificaciones, próximamente" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+          <path d="M10 21h4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-container offers-content">
+    <section class="welcome-copy">
+      <p class="greeting">Buenas tardes{{ displayName() ? ', ' + displayName() : '' }}</p>
+      <h1>Rescata algo <span>delicioso</span><br class="desktop-break"> cerca de ti.</h1>
+    </section>
+
+    <section class="location-card" aria-label="Ubicación de referencia">
+      <span class="location-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5.5 9 3l6 2.5L20 3v15.5L15 21l-6-2.5L4 21V5.5Z"/>
+          <path d="M9 3v15.5M15 5.5V21M11 8l2-1v6l-2 1z"/>
+        </svg>
+      </span>
+      <span class="location-copy">
+        <small>Tu ubicación</small>
+        <strong>{{ locationLabel() }}</strong>
+      </span>
+      <svg class="location-chevron" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m9 5 7 7-7 7"/>
+      </svg>
+    </section>
+
+    <label class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.3"/>
+        <path d="m16 16 4 4"/>
+      </svg>
+      <input
+        type="search"
+        [value]="searchTerm()"
+        (input)="updateSearch($event)"
+        placeholder="Buscar comida o comercios"
+        aria-label="Buscar comida o comercios"
+      >
+      <span class="search-tag" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="m20 13-7 7L4 11V4h7l9 9Z"/>
+          <circle cx="8" cy="8" r="1"/>
+        </svg>
+      </span>
+    </label>
+
+    <nav class="category-list" aria-label="Filtrar por categoría">
+      <button
+        class="category-chip"
+        [class.active]="selectedCategoryId() === null"
+        [attr.aria-pressed]="selectedCategoryId() === null"
+        type="button"
+        (click)="selectCategory(null)"
+      >
+        Todos
+      </button>
+      @for (category of categories(); track category.id) {
+        <button
+          class="category-chip"
+          [class.active]="selectedCategoryId() === category.id"
+          [attr.aria-pressed]="selectedCategoryId() === category.id"
+          type="button"
+          (click)="selectCategory(category.id)"
+        >
+          {{ category.nombre }}
+        </button>
+      }
+    </nav>
+
+    <section class="offers-section" aria-labelledby="offers-title">
+      <div class="section-heading">
+        <h2 id="offers-title">Ofertas cerca de ti</h2>
+        @if (!loading() && !loadError()) {
+          <span>{{ visibleOffers().length }} {{ visibleOffers().length === 1 ? 'disponible' : 'disponibles' }}</span>
+        }
+      </div>
+
+      @if (loading()) {
+        <p class="status-message" role="status">Cargando ofertas...</p>
+      } @else if (loadError()) {
+        <p class="status-message error-message" role="alert">{{ loadError() }}</p>
+      } @else if (visibleOffers().length === 0) {
+        <p class="status-message" role="status">No hay ofertas para esta búsqueda.</p>
+      } @else {
+        <div class="offer-list">
+          @for (offer of visibleOffers(); track offer.id) {
+            <article class="offer-card">
+              <div class="offer-image">
+                @if (imageUnavailable(offer.id)) {
+                  <div class="image-placeholder">
+                    <span>Imagen de panadería</span>
+                    <small>Agrega caja.png en src/assets/images/ofertas/</small>
+                  </div>
+                } @else {
+                  <img
+                    [src]="offer.imagen"
+                    [alt]="offer.nombre + ' de ' + offer.nombreEstablecimiento"
+                    (error)="markImageUnavailable(offer.id)"
+                  >
+                }
+                <span class="discount-badge">-{{ discountPercent(offer) }}%</span>
+                <button
+                  class="favorite-button"
+                  [class.is-favorite]="isFavorite(offer.id)"
+                  [attr.aria-pressed]="isFavorite(offer.id)"
+                  [attr.aria-label]="isFavorite(offer.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'"
+                  type="button"
+                  (click)="toggleFavorite(offer.id)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.2 4.2 0 0 1 11 6.4l1 1 1-1a4.2 4.2 0 0 1 7.8 2.4Z"/>
+                  </svg>
+                </button>
+                <span class="pickup-time">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5"/>
+                    <path d="M12 7v5l3 2"/>
+                  </svg>
+                  Recogida hasta {{ offer.horaLimiteRecogida }}
+                </span>
+              </div>
+
+              <div class="offer-details">
+                <p class="offer-location">
+                  {{ offer.nombreEstablecimiento }}
+                  @if (offer.direccion) {
+                    <span>· {{ offer.direccion }}</span>
+                  }
+                </p>
+                <div class="offer-title-row">
+                  <div>
+                    <h3>{{ offer.nombre }}</h3>
+                    <p class="offer-description">{{ offer.descripcion }}</p>
+                  </div>
+                  <span class="category-label">{{ categoryName(offer.categoriaId) }}</span>
+                </div>
+                <div class="offer-price-row">
+                  <span class="offer-price">{{ formatPrice(offer.precioOferta) }}</span>
+                  <del>{{ formatPrice(offer.precioOriginal) }}</del>
+                  <span class="available-quantity">{{ offer.cantidadDisponible }} disponibles</span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Menú principal">
+    <div class="bottom-nav-inner">
+      <a class="nav-item active" routerLink="/ofertas" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 11 9-7 9 7"/>
+          <path d="M5.5 10v10h5v-6h3v6h5V10"/>
+        </svg>
+        <span>Explorar</span>
+      </a>
+      <button class="nav-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
+          <path d="M9 8h6M9 11.5h6"/>
+        </svg>
+        <span>Reservas</span>
+      </button>
+      <button class="nav-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5"/>
+          <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+        </svg>
+        <span>Perfil</span>
+      </button>
+    </div>
+  </nav>
+</div>
