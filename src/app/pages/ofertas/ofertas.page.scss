@@ -61,7 +61,7 @@
   fill: currentColor;
 }
 
-.notification-button {
+.home-button {
   width: 42px;
   height: 42px;
   display: grid;
@@ -70,9 +70,10 @@
   border-radius: 13px;
   background: #fff;
   color: #173330;
+  text-decoration: none;
 }
 
-.notification-button svg {
+.home-button svg {
   width: 20px;
   height: 20px;
   fill: none;
@@ -314,7 +315,15 @@ h1 span {
   background: linear-gradient(135deg, #d8c09a, #a87d51 48%, #ebd9b8);
 }
 
-.offer-image > img {
+.offer-image-link {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.offer-image-link img {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -430,6 +439,8 @@ h1 span {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  color: inherit;
+  text-decoration: none;
 }
 
 .offer-location {

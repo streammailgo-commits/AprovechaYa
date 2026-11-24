@@ -1,0 +1,145 @@
+<div class="detail-page">
+  <header class="detail-header">
+    <div class="detail-header-inner">
+      <a class="back-link" routerLink="/ofertas" aria-label="Volver a las ofertas">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+        <span>Ofertas</span>
+      </a>
+      <a class="brand" routerLink="/main" aria-label="AprovechaYa, inicio">
+        <span>Aprovecha<span class="brand-accent">Ya</span></span>
+      </a>
+      <span class="header-spacer" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <main class="detail-content">
+    @if (loading()) {
+      <p class="status-card" role="status">Cargando detalle de la oferta...</p>
+    } @else if (loadError()) {
+      <section class="status-card error-card" role="alert">
+        <p>{{ loadError() }}</p>
+        <a routerLink="/ofertas">Volver a las ofertas</a>
+      </section>
+    } @else if (offer(); as currentOffer) {
+      <div class="detail-layout">
+        <section class="visual-column" aria-label="Información del establecimiento">
+          <div class="offer-gallery">
+            @if (loadingImageFailed()) {
+              <div class="image-placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 19h14M7 16V9l5-4 5 4v7M9 12h6"/>
+                </svg>
+                <strong>Imagen de la oferta</strong>
+                <span>Agrega la imagen indicada en ofertas.json</span>
+              </div>
+            } @else {
+              <img
+                [src]="currentOffer.imagen"
+                [alt]="title() + ' en ' + (establishment()?.nombre ?? 'el establecimiento')"
+                (error)="markImageUnavailable()"
+              >
+            }
+            <span class="discount-badge">-{{ discountPercent(currentOffer) }}%</span>
+            <span class="image-count">1 / 1</span>
+            <span class="stock-badge">
+              {{ currentOffer.cantidadDisponible > 0 ? 'Quedan ' + currentOffer.cantidadDisponible : 'Agotada' }}
+            </span>
+          </div>
+
+          <div class="establishment-card">
+            <span class="establishment-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 10h16v10H4zM3 10l2-6h14l2 6M8 20v-6h4v6M4 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/>
+              </svg>
+            </span>
+            <span class="establishment-copy">
+              <small>{{ categoryName(currentOffer.categoriaId) }} · Comercio local</small>
+              <strong>{{ establishment()?.nombre ?? 'Establecimiento' }}</strong>
+              <span>{{ establishment()?.ubicacion?.direccion ?? 'Dirección no disponible' }}</span>
+            </span>
+            <span class="verified-mark" aria-label="Oferta publicada">✓</span>
+          </div>
+        </section>
+
+        <section class="offer-copy">
+          <span class="category-pill">{{ categoryName(currentOffer.categoriaId) }}</span>
+          <p class="merchant-name">{{ establishment()?.nombre ?? 'Comercio local' }}</p>
+          <h1>{{ title() }}</h1>
+          <p class="description">{{ currentOffer.descripcion }}</p>
+
+          <div class="price-block">
+            <div class="price-line">
+              <strong class="offer-price">{{ formatPrice(currentOffer.precioOferta) }}</strong>
+              <del>{{ formatPrice(currentOffer.precioOriginal) }}</del>
+            </div>
+            <span class="savings-label">
+              Ahorras {{ formatPrice(currentOffer.precioOriginal - currentOffer.precioOferta) }}
+            </span>
+          </div>
+
+          <div class="pickup-card">
+            <span class="pickup-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </span>
+            <span>
+              <small>Horario de recogida</small>
+              <strong>Hoy, antes de {{ currentOffer.horaLimiteRecogida }}</strong>
+            </span>
+          </div>
+
+          <div class="quantity-section">
+            <div>
+              <strong>Cantidad</strong>
+              <small>{{ currentOffer.cantidadDisponible }} unidades disponibles</small>
+            </div>
+            <div class="quantity-control" aria-label="Seleccionar cantidad">
+              <button
+                type="button"
+                aria-label="Reducir cantidad"
+                [disabled]="quantity() <= 1"
+                (click)="decreaseQuantity()"
+              >−</button>
+              <output aria-live="polite">{{ quantity() }}</output>
+              <button
+                type="button"
+                aria-label="Aumentar cantidad"
+                [disabled]="quantity() >= currentOffer.cantidadDisponible"
+                (click)="increaseQuantity()"
+              >+</button>
+            </div>
+          </div>
+
+          @if (reserveError()) {
+            <p class="reserve-error" role="alert">{{ reserveError() }}</p>
+          }
+
+          @if (reservation(); as savedReservation) {
+            <div class="reservation-success" role="status" aria-live="polite">
+              <strong>¡Reserva guardada!</strong>
+              <span>Código: <b>{{ savedReservation.codigoReserva }}</b></span>
+              <small>La reserva quedó guardada en este dispositivo.</small>
+            </div>
+          }
+
+          <div class="reserve-bar">
+            <button
+              class="reserve-button"
+              type="button"
+              [disabled]="saving() || reservation() !== null || currentOffer.cantidadDisponible < 1"
+              (click)="reserveOffer()"
+            >
+              <span>{{ reservation() ? 'Reserva guardada' : saving() ? 'Guardando...' : 'Reservar ahora' }}</span>
+              <strong>{{ formatPrice(totalPrice()) }}</strong>
+            </button>
+            <small class="local-note">Pagas al recoger · Reserva guardada en este dispositivo</small>
+          </div>
+        </section>
+      </div>
+    }
+  </main>
+</div>

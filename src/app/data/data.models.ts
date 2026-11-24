@@ -42,7 +42,7 @@ export interface Reserva {
   precioUnitario: number;
   fechaReserva: string;
   codigoReserva: string;
-  estado: 'pendiente';
+  estado: 'pendiente' | 'cancelada' | 'completada';
 }
 
 export interface Preferencia {

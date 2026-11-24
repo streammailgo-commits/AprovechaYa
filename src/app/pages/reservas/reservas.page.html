@@ -1,0 +1,184 @@
+<div class="reservas-page">
+  <header class="reservas-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/main" aria-label="AprovechaYa, inicio">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.5 5.2c-7.2.1-12.2 3-12.7 8.4-.2 2.2 1.1 3.8 3.3 3.8 5.2 0 9.1-5.6 9.4-12.2Z"/>
+            <path d="M7.8 18.1c2.4-3.2 5.2-5.8 8.5-8" fill="none" stroke="#edf9dc" stroke-linecap="round" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span>Aprovecha<span class="brand-accent">Ya</span></span>
+      </a>
+      <a class="home-button" routerLink="/main" aria-label="Ir al inicio" title="Ir al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 3H5v18h5M14 8l5 4-5 4M19 12H9"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="reservas-content">
+    <section class="page-heading">
+      <p class="eyebrow">Mis pedidos</p>
+      <h1>Reservas</h1>
+      <p>Consulta y gestiona tus rescates.</p>
+    </section>
+
+    <div class="reservation-tabs" role="tablist" aria-label="Filtrar reservas">
+      <button
+        id="active-tab"
+        role="tab"
+        type="button"
+        [class.selected]="selectedTab() === 'activas'"
+        [attr.aria-selected]="selectedTab() === 'activas'"
+        aria-controls="reservation-list"
+        (click)="selectTab('activas')"
+      >
+        Activas <span>{{ activeReservations().length }}</span>
+      </button>
+      <button
+        id="history-tab"
+        role="tab"
+        type="button"
+        [class.selected]="selectedTab() === 'historial'"
+        [attr.aria-selected]="selectedTab() === 'historial'"
+        aria-controls="reservation-list"
+        (click)="selectTab('historial')"
+      >
+        Historial
+      </button>
+    </div>
+
+    @if (notice()) {
+      <p class="notice-message" role="status">{{ notice() }}</p>
+    }
+    @if (actionError()) {
+      <p class="error-message" role="alert">{{ actionError() }}</p>
+    }
+
+    @if (loading()) {
+      <p class="status-card" role="status">Cargando tus reservas...</p>
+    } @else if (loadError()) {
+      <p class="status-card error-message" role="alert">{{ loadError() }}</p>
+    } @else if (visibleReservations().length === 0) {
+      <section class="empty-state" role="status">
+        <span class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
+            <path d="M9 8h6M9 11.5h6"/>
+          </svg>
+        </span>
+        <h2>{{ selectedTab() === 'activas' ? 'Aún no tienes reservas activas' : 'Tu historial está vacío' }}</h2>
+        <p>{{ selectedTab() === 'activas' ? 'Cuando reserves una oferta, aparecerá aquí.' : 'Las reservas canceladas o completadas aparecerán aquí.' }}</p>
+        @if (selectedTab() === 'activas') {
+          <a routerLink="/ofertas">Explorar ofertas</a>
+        }
+      </section>
+    } @else {
+      <section
+        id="reservation-list"
+        class="reservation-list"
+        role="tabpanel"
+        [attr.aria-labelledby]="selectedTab() === 'activas' ? 'active-tab' : 'history-tab'"
+      >
+        @for (item of visibleReservations(); track item.reserva.id) {
+          <article class="reservation-card">
+            <div class="card-status">
+              <span>{{ statusLabel(item.reserva) }}</span>
+              <small>{{ item.reserva.codigoReserva }}</small>
+            </div>
+
+            <div class="reservation-main">
+              <div class="offer-thumbnail">
+                @if (item.oferta && !imageUnavailable(item.reserva.id)) {
+                  <img
+                    [src]="item.oferta.imagen"
+                    [alt]="offerTitle(item.oferta)"
+                    (error)="markImageUnavailable(item.reserva.id)"
+                  >
+                } @else {
+                  <span aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M5 19h14M7 16V9l5-4 5 4v7"/>
+                    </svg>
+                  </span>
+                }
+              </div>
+              <div class="reservation-info">
+                <h2>{{ offerTitle(item.oferta) }}</h2>
+                <p>{{ merchantLine(item) }}</p>
+                <strong>{{ formatPrice(item.reserva.precioUnitario * item.reserva.cantidad) }}</strong>
+              </div>
+            </div>
+
+            <div class="pickup-info">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+              <span>
+                <small>Horario de recogida</small>
+                <strong>{{ pickupLabel(item) }}</strong>
+              </span>
+            </div>
+
+            @if (selectedTab() === 'activas') {
+              <div class="card-actions">
+                <a
+                  class="directions-button"
+                  [routerLink]="['/reservas/confirmacion', item.reserva.id]"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/>
+                    <path d="M9 3v15m6-12v15"/>
+                  </svg>
+                  Cómo llegar
+                </a>
+                <button
+                  class="cancel-button"
+                  type="button"
+                  (click)="requestCancellation(item.reserva.id)"
+                >Cancelar</button>
+              </div>
+
+              @if (cancelConfirmationId() === item.reserva.id) {
+                <div class="cancel-confirmation" role="group" aria-label="Confirmar cancelación">
+                  <span>¿Quieres cancelar esta reserva?</span>
+                  <button type="button" (click)="confirmCancellation(item.reserva.id)">Sí, cancelar</button>
+                  <button type="button" (click)="dismissCancellation()">Conservar</button>
+                </div>
+              }
+            }
+          </article>
+        }
+      </section>
+    }
+  </main>
+
+  <nav class="bottom-nav" aria-label="Menú principal">
+    <div class="bottom-nav-inner">
+      <a class="nav-item" routerLink="/ofertas">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 11 9-7 9 7"/>
+          <path d="M5.5 10v10h5v-6h3v6h5V10"/>
+        </svg>
+        <span>Explorar</span>
+      </a>
+      <a class="nav-item active" routerLink="/reservas" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
+          <path d="M9 8h6M9 11.5h6"/>
+        </svg>
+        <span>Reservas</span>
+      </a>
+      <button class="nav-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5"/>
+          <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+        </svg>
+        <span>Perfil</span>
+      </button>
+    </div>
+  </nav>
+</div>

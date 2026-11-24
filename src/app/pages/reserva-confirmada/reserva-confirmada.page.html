@@ -1,0 +1,68 @@
+<main class="confirmation-page">
+  @if (loading()) {
+    <p class="status-message" role="status">Cargando confirmación...</p>
+  } @else if (loadError()) {
+    <section class="status-message error-message" role="alert">
+      <p>{{ loadError() }}</p>
+      <a routerLink="/reservas">Ver mis reservas</a>
+    </section>
+  } @else if (reservation(); as savedReservation) {
+    <section class="confirmation-content">
+      <div class="success-icon" [class.cancelled]="savedReservation.estado === 'cancelada'" aria-hidden="true">
+        @if (savedReservation.estado === 'cancelada') {
+          <svg viewBox="0 0 24 24">
+            <path d="m7 7 10 10M17 7 7 17"/>
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24">
+            <path d="m5 12 4.5 4.5L19 7"/>
+          </svg>
+        }
+      </div>
+
+      <p class="eyebrow">
+        {{ savedReservation.estado === 'pendiente' ? '¡Reserva confirmada!' : savedReservation.estado === 'cancelada' ? 'Reserva cancelada' : 'Rescate completado' }}
+      </p>
+      <h1>{{ heading() }}</h1>
+      <p class="instruction">{{ instruction() }}</p>
+
+      <section class="code-card" aria-label="Código de reserva">
+        <small>Código de reserva</small>
+        <strong>{{ savedReservation.codigoReserva }}</strong>
+        <span class="barcode" aria-hidden="true"></span>
+      </section>
+
+      <article class="offer-summary">
+        <div class="offer-image">
+          @if (offer() && !imageUnavailable()) {
+            <img
+              [src]="offer()?.imagen"
+              [alt]="offerTitle()"
+              (error)="markImageUnavailable()"
+            >
+          } @else {
+            <span aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 19h14M7 16V9l5-4 5 4v7"/>
+              </svg>
+            </span>
+          }
+        </div>
+        <div class="offer-copy">
+          <h2>{{ offerTitle() }}</h2>
+          <p>{{ quantityLabel() }} · {{ establishment()?.nombre ?? 'Comercio local' }}</p>
+          <small>Recogida: {{ pickupLabel() }}</small>
+        </div>
+      </article>
+
+      <a class="reservations-button" routerLink="/reservas">
+        <span>Ver mis reservas</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14m-6-6 6 6-6 6"/>
+        </svg>
+      </a>
+
+      <p class="storage-note"><span></span>Guardada en este dispositivo</p>
+    </section>
+  }
+</main>

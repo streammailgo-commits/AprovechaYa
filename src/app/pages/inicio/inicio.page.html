@@ -1,0 +1,166 @@
+<div class="inicio-page">
+  <header class="inicio-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/inicio" aria-label="AprovechaYa, inicio del comercio">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.5 5.2c-7.2.1-12.2 3-12.7 8.4-.2 2.2 1.1 3.8 3.3 3.8 5.2 0 9.1-5.6 9.4-12.2Z"/>
+            <path d="M7.8 18.1c2.4-3.2 5.2-5.8 8.5-8" fill="none" stroke="#edf9dc" stroke-linecap="round" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span>Aprovecha<span class="brand-accent">Ya</span></span>
+      </a>
+      <div class="header-actions">
+        <span class="merchant-badge">Comercio</span>
+        <a class="home-button" routerLink="/main" aria-label="Salir al inicio" title="Salir al inicio">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 3H5v18h5M14 8l5 4-5 4M19 12H9"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="inicio-content">
+    @if (loading()) {
+      <p class="status-card" role="status">Cargando el inicio del comercio...</p>
+    } @else if (loadError()) {
+      <p class="status-card error-message" role="alert">{{ loadError() }}</p>
+    } @else {
+      <section class="welcome-copy">
+        <p class="greeting">{{ greeting() }}</p>
+        <h1>{{ establishment()?.nombre }}</h1>
+      </section>
+
+      <section class="metrics-grid" aria-label="Resumen del comercio">
+        <article class="metric-card">
+          <div class="metric-card-heading">
+            <span class="metric-icon offer-metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="m20 13-7 7L4 11V4h7l9 9Z"/>
+                <circle cx="8" cy="8" r="1"/>
+              </svg>
+            </span>
+            <span class="metric-hint">Mis ofertas</span>
+          </div>
+          <strong class="metric-value">{{ activeOfferCount() }}</strong>
+          <span class="metric-label">Ofertas activas</span>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-card-heading">
+            <span class="metric-icon delivery-metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
+                <path d="M9 8h6M9 11.5h6"/>
+              </svg>
+            </span>
+            <span class="metric-hint">Reservas</span>
+          </div>
+          <strong class="metric-value">{{ pendingDeliveryCount() }}</strong>
+          <span class="metric-label">Por entregar</span>
+        </article>
+      </section>
+
+      <button
+        class="publish-button"
+        type="button"
+        disabled
+        aria-label="Publicar nueva oferta, próximamente"
+        title="Disponible próximamente"
+      >
+        <span class="publish-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <span class="publish-copy">
+          <strong>Publicar nueva oferta</strong>
+          <small>Próximamente: agrega un excedente en pocos pasos</small>
+        </span>
+        <svg class="publish-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7"/>
+        </svg>
+      </button>
+
+      <section class="offers-section" aria-labelledby="merchant-offers-title">
+        <div class="section-heading">
+          <h2 id="merchant-offers-title">Mis ofertas</h2>
+          <span>{{ merchantOffers().length }} {{ merchantOffers().length === 1 ? 'publicada' : 'publicadas' }}</span>
+        </div>
+
+        @if (merchantOffers().length === 0) {
+          <p class="status-card">Todavía no tienes ofertas publicadas.</p>
+        } @else {
+          <div class="merchant-offer-list">
+            @for (offer of merchantOffers(); track offer.id) {
+              <article class="merchant-offer-card">
+                <div class="offer-thumbnail">
+                  @if (!imageUnavailable(offer.id)) {
+                    <img
+                      [src]="offer.imagen"
+                      [alt]="offer.nombre"
+                      (error)="markImageUnavailable(offer.id)"
+                    >
+                  } @else {
+                    <span class="image-placeholder" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M4 19h16M6 16V9l6-4 6 4v7"/>
+                      </svg>
+                    </span>
+                  }
+                </div>
+                <div class="offer-info">
+                  <div class="offer-title-row">
+                    <h3>{{ offer.nombre }}</h3>
+                    <span class="offer-status" [class.sold-out]="offer.cantidadDisponible === 0">
+                      {{ offerStatus(offer) }}
+                    </span>
+                  </div>
+                  <p>{{ offer.descripcion }}</p>
+                  <div class="offer-price-row">
+                    <strong>{{ formatPrice(offer.precioOferta) }}</strong>
+                    <span>{{ offer.cantidadDisponible }} disponibles</span>
+                  </div>
+                  <small class="pickup-time">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="8.5"/>
+                      <path d="M12 7v5l3 2"/>
+                    </svg>
+                    Hasta las {{ offer.horaLimiteRecogida }}
+                  </small>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+  </main>
+
+  <nav class="bottom-nav" aria-label="Menú del comercio">
+    <div class="bottom-nav-inner">
+      <a class="nav-item active" routerLink="/inicio" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 11 9-7 9 7"/>
+          <path d="M5.5 10v10h5v-6h3v6h5V10"/>
+        </svg>
+        <span>Inicio</span>
+      </a>
+      <button class="nav-item" type="button" disabled aria-label="Entregas, próximamente">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
+          <path d="M9 8h6M9 11.5h6"/>
+        </svg>
+        <span>Entregas</span>
+      </button>
+      <button class="nav-item" type="button" disabled aria-label="Perfil, próximamente">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5"/>
+          <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+        </svg>
+        <span>Perfil</span>
+      </button>
+    </div>
+  </nav>
+</div>

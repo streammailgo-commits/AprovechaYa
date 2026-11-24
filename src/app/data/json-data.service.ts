@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { forkJoin, Observable, of } from 'rxjs';
-import type { DatosAplicacion } from './data.models';
+import type { DatosAplicacion, Oferta, Reserva } from './data.models';
 
 type Coleccion = keyof DatosAplicacion;
 
@@ -36,6 +36,11 @@ export class JsonDataService {
     }
 
     localStorage.setItem(`${this.storagePrefix}${collection}`, JSON.stringify(data));
+  }
+
+  saveReservation(reservations: Reserva[], offers: Oferta[]): void {
+    this.saveCollection('reservas', reservations);
+    this.saveCollection('ofertas', offers);
   }
 
   private readStoredCollection<K extends Coleccion>(collection: K): DatosAplicacion[K] | null {

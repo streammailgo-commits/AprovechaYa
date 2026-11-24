@@ -10,12 +10,11 @@
         </span>
         <span>Aprovecha<span class="brand-accent">Ya</span></span>
       </a>
-      <button class="notification-button" type="button" aria-label="Notificaciones, próximamente" disabled>
+      <a class="home-button" routerLink="/main" aria-label="Ir al inicio" title="Ir al inicio">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-          <path d="M10 21h4"/>
+          <path d="M10 3H5v18h5M14 8l5 4-5 4M19 12H9"/>
         </svg>
-      </button>
+      </a>
     </div>
   </header>
 
@@ -103,19 +102,32 @@
           @for (offer of visibleOffers(); track offer.id) {
             <article class="offer-card">
               <div class="offer-image">
-                @if (imageUnavailable(offer.id)) {
-                  <div class="image-placeholder">
-                    <span>Imagen de panadería</span>
-                    <small>Agrega caja.png en src/assets/images/ofertas/</small>
-                  </div>
-                } @else {
-                  <img
-                    [src]="offer.imagen"
-                    [alt]="offer.nombre + ' de ' + offer.nombreEstablecimiento"
-                    (error)="markImageUnavailable(offer.id)"
-                  >
-                }
-                <span class="discount-badge">-{{ discountPercent(offer) }}%</span>
+                <a
+                  class="offer-image-link"
+                  [routerLink]="['/ofertas', offer.id]"
+                  [attr.aria-label]="'Ver detalles de ' + offer.nombre"
+                >
+                  @if (imageUnavailable(offer.id)) {
+                    <div class="image-placeholder">
+                      <span>Imagen de panadería</span>
+                      <small>Agrega caja.png en src/assets/images/ofertas/</small>
+                    </div>
+                  } @else {
+                    <img
+                      [src]="offer.imagen"
+                      [alt]="offer.nombre + ' de ' + offer.nombreEstablecimiento"
+                      (error)="markImageUnavailable(offer.id)"
+                    >
+                  }
+                  <span class="discount-badge">-{{ discountPercent(offer) }}%</span>
+                  <span class="pickup-time">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="8.5"/>
+                      <path d="M12 7v5l3 2"/>
+                    </svg>
+                    Recogida hasta {{ offer.horaLimiteRecogida }}
+                  </span>
+                </a>
                 <button
                   class="favorite-button"
                   [class.is-favorite]="isFavorite(offer.id)"
@@ -128,16 +140,9 @@
                     <path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.2 4.2 0 0 1 11 6.4l1 1 1-1a4.2 4.2 0 0 1 7.8 2.4Z"/>
                   </svg>
                 </button>
-                <span class="pickup-time">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="8.5"/>
-                    <path d="M12 7v5l3 2"/>
-                  </svg>
-                  Recogida hasta {{ offer.horaLimiteRecogida }}
-                </span>
               </div>
 
-              <div class="offer-details">
+              <a class="offer-details" [routerLink]="['/ofertas', offer.id]">
                 <p class="offer-location">
                   {{ offer.nombreEstablecimiento }}
                   @if (offer.direccion) {
@@ -156,7 +161,7 @@
                   <del>{{ formatPrice(offer.precioOriginal) }}</del>
                   <span class="available-quantity">{{ offer.cantidadDisponible }} disponibles</span>
                 </div>
-              </div>
+              </a>
             </article>
           }
         </div>
@@ -173,13 +178,13 @@
         </svg>
         <span>Explorar</span>
       </a>
-      <button class="nav-item" type="button" disabled>
+      <a class="nav-item" routerLink="/reservas">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
           <path d="M9 8h6M9 11.5h6"/>
         </svg>
         <span>Reservas</span>
-      </button>
+      </a>
       <button class="nav-item" type="button" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="8" r="3.5"/>
