@@ -1,8 +1,13 @@
 :host {
   display: block;
+  height: 100dvh;
   min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   color: #173330;
   font-family: "Segoe UI", Arial, sans-serif;
+  -webkit-overflow-scrolling: touch;
 }
 
 .inicio-page {
@@ -217,12 +222,26 @@ h1 {
   background: #123f35;
   color: #fff;
   text-align: left;
+  text-decoration: none;
   box-sizing: border-box;
 }
 
-.publish-button:disabled {
-  opacity: 1;
-  cursor: not-allowed;
+.publish-button:hover {
+  background: #184b3f;
+}
+
+.publish-button:focus-visible {
+  outline: 3px solid #9cc75f;
+  outline-offset: 3px;
+}
+
+.action-notice,
+.action-error {
+  margin-top: 14px;
+}
+
+.action-notice {
+  color: #476d39;
 }
 
 .publish-icon {
@@ -314,6 +333,64 @@ h1 {
   border-radius: 16px;
   background: #fff;
   box-sizing: border-box;
+}
+
+.offer-actions,
+.delete-confirmation {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.edit-offer-button,
+.delete-offer-button,
+.delete-confirmation button {
+  min-height: 34px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e1e7df;
+  border-radius: 9px;
+  background: #fff;
+  color: #426c4d;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.delete-offer-button,
+.delete-confirmation .confirm-delete-button {
+  border-color: #edd9d4;
+  color: #a45e50;
+}
+
+.edit-offer-button:focus-visible,
+.delete-offer-button:focus-visible,
+.delete-confirmation button:focus-visible {
+  outline: 2px solid #71ad2e;
+  outline-offset: 2px;
+}
+
+.delete-confirmation {
+  flex-wrap: wrap;
+  color: #687a73;
+  font-size: 11px;
+}
+
+.delete-confirmation span {
+  margin-right: auto;
+}
+
+.delete-confirmation button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: #52665e;
+  font-size: 10px;
 }
 
 .offer-thumbnail {

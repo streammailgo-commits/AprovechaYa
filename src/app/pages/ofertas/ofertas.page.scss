@@ -1,8 +1,13 @@
 :host {
   display: block;
+  height: 100dvh;
   min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   color: #173330;
   font-family: "Segoe UI", Arial, sans-serif;
+  -webkit-overflow-scrolling: touch;
 }
 
 .offers-page {

@@ -26,15 +26,15 @@
       <div class="detail-layout">
         <section class="visual-column" aria-label="Información del establecimiento">
           <div class="offer-gallery">
-            @if (loadingImageFailed()) {
+            @if (loadingImageFailed() || !currentOffer.imagen) {
               <div class="image-placeholder">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M5 19h14M7 16V9l5-4 5 4v7M9 12h6"/>
                 </svg>
                 <strong>Imagen de la oferta</strong>
-                <span>Agrega la imagen indicada en ofertas.json</span>
+                <span>El comercio aún no agregó una foto</span>
               </div>
-            } @else {
+            } @else if (currentOffer.imagen) {
               <img
                 [src]="currentOffer.imagen"
                 [alt]="title() + ' en ' + (establishment()?.nombre ?? 'el establecimiento')"

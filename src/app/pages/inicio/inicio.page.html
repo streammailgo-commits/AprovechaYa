@@ -62,12 +62,10 @@
         </article>
       </section>
 
-      <button
+      <a
         class="publish-button"
-        type="button"
-        disabled
-        aria-label="Publicar nueva oferta, próximamente"
-        title="Disponible próximamente"
+        routerLink="/inicio/ofertas/nueva"
+        aria-label="Publicar nueva oferta"
       >
         <span class="publish-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24">
@@ -76,12 +74,19 @@
         </span>
         <span class="publish-copy">
           <strong>Publicar nueva oferta</strong>
-          <small>Próximamente: agrega un excedente en pocos pasos</small>
+          <small>Agrega un excedente en pocos pasos</small>
         </span>
         <svg class="publish-chevron" viewBox="0 0 24 24" aria-hidden="true">
           <path d="m9 5 7 7-7 7"/>
         </svg>
-      </button>
+      </a>
+
+      @if (actionNotice()) {
+        <p class="status-card action-notice" role="status">{{ actionNotice() }}</p>
+      }
+      @if (actionError()) {
+        <p class="status-card error-message action-error" role="alert">{{ actionError() }}</p>
+      }
 
       <section class="offers-section" aria-labelledby="merchant-offers-title">
         <div class="section-heading">
@@ -96,7 +101,7 @@
             @for (offer of merchantOffers(); track offer.id) {
               <article class="merchant-offer-card">
                 <div class="offer-thumbnail">
-                  @if (!imageUnavailable(offer.id)) {
+                  @if (offer.imagen && !imageUnavailable(offer.id)) {
                     <img
                       [src]="offer.imagen"
                       [alt]="offer.nombre"
@@ -130,6 +135,31 @@
                     Hasta las {{ offer.horaLimiteRecogida }}
                   </small>
                 </div>
+                <div class="offer-actions">
+                  <a
+                    class="edit-offer-button"
+                    [routerLink]="['/inicio/ofertas/editar', offer.id]"
+                    [attr.aria-label]="'Editar ' + offer.nombre"
+                  >Editar</a>
+                  <button
+                    class="delete-offer-button"
+                    type="button"
+                    [attr.aria-label]="'Eliminar ' + offer.nombre"
+                    [attr.title]="offerHasReservations(offer.id) ? 'No se puede eliminar: tiene reservas asociadas' : null"
+                    (click)="requestOfferDeletion(offer.id)"
+                  >Eliminar</button>
+                </div>
+                @if (deleteConfirmationId() === offer.id) {
+                  <div class="delete-confirmation" role="group" aria-label="Confirmar eliminación de oferta">
+                    <span>¿Eliminar esta oferta definitivamente?</span>
+                    <button type="button" class="confirm-delete-button" (click)="confirmOfferDeletion(offer.id)">
+                      Sí, eliminar
+                    </button>
+                    <button type="button" class="keep-offer-button" (click)="dismissOfferDeletion()">
+                      Conservar
+                    </button>
+                  </div>
+                }
               </article>
             }
           </div>
@@ -147,13 +177,13 @@
         </svg>
         <span>Inicio</span>
       </a>
-      <button class="nav-item" type="button" disabled aria-label="Entregas, próximamente">
+      <a class="nav-item" routerLink="/inicio/entregas">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
           <path d="M9 8h6M9 11.5h6"/>
         </svg>
         <span>Entregas</span>
-      </button>
+      </a>
       <button class="nav-item" type="button" disabled aria-label="Perfil, próximamente">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="8" r="3.5"/>

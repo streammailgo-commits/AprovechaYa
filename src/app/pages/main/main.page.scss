@@ -1,10 +1,15 @@
 :host {
   display: grid;
+  height: 100dvh;
   min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   place-items: center;
   background: #edf1f2;
   color: #102d2d;
   font-family: "Segoe UI", Arial, sans-serif;
+  -webkit-overflow-scrolling: touch;
 }
 
 .welcome-layout {

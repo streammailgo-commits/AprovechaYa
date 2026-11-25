@@ -96,5 +96,48 @@ describe('InicioPage', () => {
     expect(page.merchantOffers()).toHaveLength(1);
     expect(page.activeOfferCount()).toBe(1);
     expect(page.pendingDeliveryCount()).toBe(1);
+
+    page.requestOfferDeletion('OFE001');
+    expect(page.actionError()).toContain('tiene reservas asociadas');
+    expect(page.deleteConfirmationId()).toBeNull();
+    expect(JSON.parse(localStorage.getItem('aprovechaya:ofertas') ?? '[]')).toHaveLength(2);
+  });
+
+  it('deletes a merchant offer after confirmation when it has no reservations', async () => {
+    const profiles: Perfil[] = [{ id: 'PER002', tipo: 'comerciante', nombre: 'Carlos Gómez' }];
+    const establishment: Establecimiento = {
+      id: 'EST001',
+      perfilId: 'PER002',
+      nombre: 'Panadería El Trigal',
+      ubicacion: { direccion: 'Calle 10 # 20-30', latitud: 4.60971, longitud: -74.08175 },
+    };
+    const offer: Oferta = {
+      id: 'OFE001',
+      establecimientoId: 'EST001',
+      categoriaId: 'CAT001',
+      nombre: 'Caja sorpresa',
+      descripcion: 'Productos variados de panadería',
+      precioOriginal: 20000,
+      precioOferta: 10000,
+      cantidadDisponible: 3,
+      horaLimiteRecogida: '18:00',
+      imagen: '',
+      estado: 'publicada',
+    };
+    localStorage.setItem('aprovechaya:perfiles', JSON.stringify(profiles));
+    localStorage.setItem('aprovechaya:establecimientos', JSON.stringify([establishment]));
+    localStorage.setItem('aprovechaya:ofertas', JSON.stringify([offer]));
+    localStorage.setItem('aprovechaya:reservas', JSON.stringify([]));
+
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/inicio', InicioPage);
+    page.requestOfferDeletion('OFE001');
+    expect(page.deleteConfirmationId()).toBe('OFE001');
+
+    page.confirmOfferDeletion('OFE001');
+
+    expect(page.merchantOffers()).toHaveLength(0);
+    expect(JSON.parse(localStorage.getItem('aprovechaya:ofertas') ?? '[]')).toEqual([]);
+    expect(page.actionNotice()).toBe('Oferta eliminada correctamente.');
   });
 });

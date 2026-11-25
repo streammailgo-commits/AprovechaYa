@@ -1,0 +1,198 @@
+<div class="new-offer-page">
+  <header class="new-offer-header">
+    <div class="header-inner">
+      <a class="back-button" routerLink="/inicio" aria-label="Volver al inicio del comercio">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+          <path d="M9 12h11"/>
+        </svg>
+      </a>
+      <h1>{{ isEditing() ? 'Editar oferta' : 'Nueva oferta' }}</h1>
+      <span class="step-indicator">Paso 1 de 1</span>
+    </div>
+  </header>
+
+  <main class="new-offer-content">
+    @if (loading()) {
+      <p class="status-message" role="status">Preparando el formulario...</p>
+    } @else if (loadError()) {
+      <section class="status-message error-message" role="alert">
+        <p>{{ loadError() }}</p>
+        <a routerLink="/inicio">Volver al inicio</a>
+      </section>
+    } @else {
+      <section class="form-intro">
+        <p class="eyebrow">{{ isEditing() ? 'Actualizar oferta' : 'Publicar excedente' }}</p>
+        <h2>
+          {{ isEditing() ? 'Actualiza los detalles de tu oferta.' : 'Cuéntanos qué quieres salvar hoy.' }}
+        </h2>
+      </section>
+
+      <form class="offer-form" novalidate (submit)="submitOffer($event)">
+        <div class="field-group photo-field">
+          <input
+            #imageInput
+            id="offer-image"
+            class="visually-hidden"
+            type="file"
+            accept="image/jpeg,image/png"
+            aria-label="Seleccionar foto para la oferta"
+            (change)="onImageSelected($event)"
+          >
+          @if (imagePreview(); as image) {
+            <div class="image-preview">
+              @if (imagePreviewUnavailable()) {
+                <span class="image-preview-placeholder">La foto actual no está disponible en este dispositivo.</span>
+              } @else {
+                <img
+                  [src]="image"
+                  alt="Vista previa de la foto de la oferta"
+                  (error)="markImagePreviewUnavailable()"
+                >
+              }
+              <button type="button" class="remove-image" (click)="removeImage(imageInput)">
+                Quitar foto
+              </button>
+            </div>
+          } @else {
+            <label class="image-upload" for="offer-image">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </span>
+              <strong>Agregar una foto</strong>
+              <small>Opcional · JPG o PNG (máx. 1 MB)</small>
+            </label>
+          }
+          @if (imageError()) {
+            <p class="field-error" role="alert">{{ imageError() }}</p>
+          }
+        </div>
+
+        <label class="field-group">
+          <span>Nombre de la oferta</span>
+          <input
+            type="text"
+            name="nombre"
+            autocomplete="off"
+            maxlength="80"
+            placeholder="Ej. Pack de postres del día"
+            [value]="form().nombre"
+            (input)="updateField('nombre', $event)"
+            required
+          >
+        </label>
+
+        <label class="field-group">
+          <span>Descripción</span>
+          <textarea
+            name="descripcion"
+            rows="3"
+            maxlength="300"
+            placeholder="Describe qué incluye la oferta"
+            [value]="form().descripcion"
+            (input)="updateField('descripcion', $event)"
+            required
+          ></textarea>
+        </label>
+
+        <label class="field-group">
+          <span>Categoría</span>
+          <select
+            name="categoriaId"
+            [value]="form().categoriaId"
+            (change)="updateField('categoriaId', $event)"
+            required
+          >
+            <option value="" disabled>Selecciona una categoría</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="field-grid">
+          <label class="field-group">
+            <span>Precio original</span>
+            <span class="price-input">
+              <span aria-hidden="true">$</span>
+              <input
+                type="number"
+                name="precioOriginal"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                placeholder="32000"
+                [value]="form().precioOriginal"
+                (input)="updateField('precioOriginal', $event)"
+                required
+              >
+            </span>
+          </label>
+
+          <label class="field-group">
+            <span>Precio reducido</span>
+            <span class="price-input">
+              <span aria-hidden="true">$</span>
+              <input
+                type="number"
+                name="precioOferta"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                placeholder="15000"
+                [value]="form().precioOferta"
+                (input)="updateField('precioOferta', $event)"
+                required
+              >
+            </span>
+          </label>
+
+          <label class="field-group">
+            <span>Cantidad</span>
+            <input
+              type="number"
+              name="cantidadDisponible"
+              inputmode="numeric"
+              min="1"
+              step="1"
+              placeholder="5"
+              [value]="form().cantidadDisponible"
+              (input)="updateField('cantidadDisponible', $event)"
+              required
+            >
+          </label>
+
+          <label class="field-group">
+            <span>Hora límite</span>
+            <input
+              type="time"
+              name="horaLimiteRecogida"
+              [value]="form().horaLimiteRecogida"
+              (input)="updateField('horaLimiteRecogida', $event)"
+              required
+            >
+          </label>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error" role="alert">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <a class="cancel-button" routerLink="/inicio">Cancelar</a>
+          <button class="submit-button" type="submit" [disabled]="saving() || published()">
+            {{
+              saving()
+                ? (isEditing() ? 'Actualizando...' : 'Publicando...')
+                : published()
+                  ? (isEditing() ? 'Oferta actualizada' : 'Oferta publicada')
+                  : (isEditing() ? 'Actualizar oferta' : 'Publicar oferta')
+            }}
+          </button>
+        </div>
+      </form>
+    }
+  </main>
+</div>

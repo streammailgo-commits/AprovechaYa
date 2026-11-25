@@ -107,10 +107,10 @@
                   [routerLink]="['/ofertas', offer.id]"
                   [attr.aria-label]="'Ver detalles de ' + offer.nombre"
                 >
-                  @if (imageUnavailable(offer.id)) {
+                  @if (!offer.imagen || imageUnavailable(offer.id)) {
                     <div class="image-placeholder">
-                      <span>Imagen de panadería</span>
-                      <small>Agrega caja.png en src/assets/images/ofertas/</small>
+                      <span>Imagen de la oferta</span>
+                      <small>El comercio aún no agregó una foto</small>
                     </div>
                   } @else {
                     <img

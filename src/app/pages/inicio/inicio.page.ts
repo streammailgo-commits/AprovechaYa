@@ -20,6 +20,9 @@ export class InicioPage {
 
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly actionError = signal<string | null>(null);
+  readonly actionNotice = signal<string | null>(null);
+  readonly deleteConfirmationId = signal<string | null>(null);
   readonly profiles = signal<Perfil[]>([]);
   readonly establishments = signal<Establecimiento[]>([]);
   readonly offers = signal<Oferta[]>([]);
@@ -102,5 +105,56 @@ export class InicioPage {
 
   markImageUnavailable(offerId: string): void {
     this.unavailableImages.update((current) => new Set(current).add(offerId));
+  }
+
+  offerHasReservations(offerId: string): boolean {
+    return this.reservations().some((reservation) => reservation.ofertaId === offerId);
+  }
+
+  requestOfferDeletion(offerId: string): void {
+    this.actionNotice.set(null);
+    this.actionError.set(null);
+    if (!this.merchantOffers().some((offer) => offer.id === offerId)) {
+      this.actionError.set('No encontramos esta oferta publicada por tu comercio.');
+      this.deleteConfirmationId.set(null);
+      return;
+    }
+    if (this.offerHasReservations(offerId)) {
+      this.actionError.set('No se puede eliminar esta oferta porque tiene reservas asociadas. Conservamos el historial del pedido.');
+      this.deleteConfirmationId.set(null);
+      return;
+    }
+
+    this.deleteConfirmationId.set(offerId);
+  }
+
+  dismissOfferDeletion(): void {
+    this.deleteConfirmationId.set(null);
+  }
+
+  confirmOfferDeletion(offerId: string): void {
+    const offer = this.merchantOffers().find((item) => item.id === offerId);
+    if (!offer) {
+      this.deleteConfirmationId.set(null);
+      this.actionError.set('No encontramos esta oferta publicada por tu comercio.');
+      return;
+    }
+    if (this.offerHasReservations(offerId)) {
+      this.actionError.set('No se puede eliminar esta oferta porque tiene reservas asociadas. Conservamos el historial del pedido.');
+      this.deleteConfirmationId.set(null);
+      return;
+    }
+
+    const updatedOffers = this.offers().filter((item) => item.id !== offerId);
+    try {
+      this.dataService.saveCollection('ofertas', updatedOffers);
+      this.offers.set(updatedOffers);
+      this.deleteConfirmationId.set(null);
+      this.actionNotice.set('Oferta eliminada correctamente.');
+      this.actionError.set(null);
+    } catch (error: unknown) {
+      console.error('No se pudo eliminar la oferta del almacenamiento local.', error);
+      this.actionError.set('No pudimos eliminar la oferta en este dispositivo. Intenta nuevamente.');
+    }
   }
 }

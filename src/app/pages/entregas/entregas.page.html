@@ -1,0 +1,167 @@
+<div class="deliveries-page">
+  <header class="deliveries-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/inicio" aria-label="AprovechaYa, inicio del comercio">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.5 5.2c-7.2.1-12.2 3-12.7 8.4-.2 2.2 1.1 3.8 3.3 3.8 5.2 0 9.1-5.6 9.4-12.2Z"/>
+            <path d="M7.8 18.1c2.4-3.2 5.2-5.8 8.5-8" fill="none" stroke="#edf9dc" stroke-linecap="round" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span>Aprovecha<span class="brand-accent">Ya</span></span>
+      </a>
+      <div class="header-actions">
+        <span class="merchant-badge">Comercio</span>
+        <a class="home-button" routerLink="/main" aria-label="Salir al inicio" title="Salir al inicio">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 3H5v18h5M14 8l5 4-5 4M19 12H9"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="deliveries-content">
+    @if (loading()) {
+      <p class="status-card" role="status">Cargando las entregas...</p>
+    } @else if (loadError()) {
+      <p class="status-card error-message" role="alert">{{ loadError() }}</p>
+    } @else {
+      <section class="page-heading">
+        <p class="eyebrow">Pedidos recibidos</p>
+        <h1>Entregas</h1>
+        <p>
+          {{ pendingDeliveries().length }}
+          {{ pendingDeliveries().length === 1 ? 'reserva espera ser recogida.' : 'reservas esperan ser recogidas.' }}
+        </p>
+      </section>
+
+      <div class="delivery-tabs" role="tablist" aria-label="Filtrar entregas">
+        <button
+          id="pending-tab"
+          role="tab"
+          type="button"
+          [class.selected]="selectedTab() === 'pendientes'"
+          [attr.aria-selected]="selectedTab() === 'pendientes'"
+          aria-controls="delivery-list"
+          (click)="selectTab('pendientes')"
+        >
+          Por entregar <span>{{ pendingDeliveries().length }}</span>
+        </button>
+        <button
+          id="completed-tab"
+          role="tab"
+          type="button"
+          [class.selected]="selectedTab() === 'completadas'"
+          [attr.aria-selected]="selectedTab() === 'completadas'"
+          aria-controls="delivery-list"
+          (click)="selectTab('completadas')"
+        >
+          Completadas
+          @if (completedDeliveries().length > 0) {
+            <span>{{ completedDeliveries().length }}</span>
+          }
+        </button>
+      </div>
+
+      @if (notice()) {
+        <p class="notice-message" role="status">{{ notice() }}</p>
+      }
+      @if (actionError()) {
+        <p class="error-message" role="alert">{{ actionError() }}</p>
+      }
+
+      @if (visibleDeliveries().length === 0) {
+        <section class="empty-state" role="status">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
+              <path d="M9 8h6M9 11.5h6"/>
+            </svg>
+          </span>
+          <h2>{{ selectedTab() === 'pendientes' ? 'No tienes entregas pendientes' : 'Aún no hay entregas completadas' }}</h2>
+          <p>
+            {{ selectedTab() === 'pendientes'
+              ? 'Cuando un cliente reserve una de tus ofertas, aparecerá aquí.'
+              : 'Los pedidos que marques como entregados aparecerán aquí.' }}
+          </p>
+        </section>
+      } @else {
+        <section
+          id="delivery-list"
+          class="delivery-list"
+          role="tabpanel"
+          [attr.aria-labelledby]="selectedTab() === 'pendientes' ? 'pending-tab' : 'completed-tab'"
+        >
+          @for (item of visibleDeliveries(); track item.reserva.id) {
+            <article class="delivery-card">
+              <div class="reservation-code">
+                <span class="code-mark" aria-hidden="true">AY</span>
+                <span class="code-copy">
+                  <small>Código de reserva</small>
+                  <strong>{{ item.reserva.codigoReserva }}</strong>
+                </span>
+              </div>
+
+              <div class="delivery-summary">
+                <h2>{{ offerTitle(item.oferta) }}</h2>
+                <p>{{ customerLine(item) }}</p>
+              </div>
+
+              <div class="delivery-meta">
+                <strong>{{ formatPrice(item.reserva.precioUnitario * item.reserva.cantidad) }}</strong>
+                <span>{{ pickupLabel(item.oferta) }}</span>
+              </div>
+
+              @if (selectedTab() === 'pendientes') {
+                <button
+                  class="complete-button"
+                  type="button"
+                  (click)="markAsDelivered(item.reserva.id)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m5 12 4.5 4.5L19 7"/>
+                  </svg>
+                  Marcar como entregada
+                </button>
+              } @else {
+                <p class="completed-label">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m5 12 4.5 4.5L19 7"/>
+                  </svg>
+                  Entregada
+                </p>
+              }
+            </article>
+          }
+        </section>
+      }
+    }
+  </main>
+
+  <nav class="bottom-nav" aria-label="Menú del comercio">
+    <div class="bottom-nav-inner">
+      <a class="nav-item" routerLink="/inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 11 9-7 9 7"/>
+          <path d="M5.5 10v10h5v-6h3v6h5V10"/>
+        </svg>
+        <span>Inicio</span>
+      </a>
+      <a class="nav-item active" routerLink="/inicio/entregas" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3.5h12v17l-6-3-6 3v-17Z"/>
+          <path d="M9 8h6M9 11.5h6"/>
+        </svg>
+        <span>Entregas</span>
+      </a>
+      <button class="nav-item" type="button" disabled aria-label="Perfil, próximamente">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5"/>
+          <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+        </svg>
+        <span>Perfil</span>
+      </button>
+    </div>
+  </nav>
+</div>

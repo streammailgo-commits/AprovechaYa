@@ -9,6 +9,18 @@ import { ReservasPage } from './pages/reservas/reservas.page';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'main' },
   { path: 'main', component: MainPage },
+  {
+    path: 'inicio/ofertas/nueva',
+    loadComponent: () => import('./pages/nueva-oferta/nueva-oferta.page').then((module) => module.NuevaOfertaPage),
+  },
+  {
+    path: 'inicio/ofertas/editar/:offerId',
+    loadComponent: () => import('./pages/nueva-oferta/nueva-oferta.page').then((module) => module.NuevaOfertaPage),
+  },
+  {
+    path: 'inicio/entregas',
+    loadComponent: () => import('./pages/entregas/entregas.page').then((module) => module.EntregasPage),
+  },
   { path: 'inicio', component: InicioPage },
   { path: 'ofertas/:offerId', component: OfertaDetallePage },
   { path: 'ofertas', component: OfertasPage },
