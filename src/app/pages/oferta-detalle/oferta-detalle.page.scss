@@ -90,6 +90,8 @@
 }
 
 .offer-gallery {
+  width: 100%;
+  min-width: 0;
   min-height: 270px;
   aspect-ratio: 1.55;
   position: relative;
@@ -519,7 +521,7 @@ h1 {
   font-weight: 700;
 }
 
-@media (max-width: 740px) {
+@media (max-width: 840px) {
   .detail-page {
     padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
   }
