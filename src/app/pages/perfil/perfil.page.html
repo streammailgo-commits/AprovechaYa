@@ -1,0 +1,426 @@
+<div class="profile-page">
+  <header class="profile-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/main" aria-label="AprovechaYa, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.5 5.2c-7.2.1-12.2 3-12.7 8.4-.2 2.2 1.1 3.8 3.3 3.8 5.2 0 9.1-5.6 9.4-12.2Z"/>
+            <path d="M7.8 18.1c2.4-3.2 5.2-5.8 8.5-8" fill="none" stroke="#edf9dc" stroke-linecap="round" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span>Aprovecha<span>Ya</span></span>
+      </a>
+      <div class="header-actions">
+        @if (!isMerchant()) {
+          <app-notification-button [unreadCount]="unreadNotificationCount()" />
+        }
+        <a class="back-button" [routerLink]="returnPath()" aria-label="Volver">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6M9 12h11"/>
+        </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="profile-content">
+    @if (loading()) {
+      <p class="status-card" role="status">Cargando perfil...</p>
+    } @else if (loadError()) {
+      <p class="status-card error-message" role="alert">{{ loadError() }}</p>
+    } @else if (isConsumerOverview()) {
+      <section class="profile-hero" aria-label="Resumen del perfil">
+        <span class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+          </svg>
+        </span>
+        <h1>{{ displayName() }}</h1>
+        <p>Consumidor consciente</p>
+      </section>
+
+      <section class="impact-card" aria-label="Tu impacto en AprovechaYa">
+        <div class="impact-stat">
+          <span class="impact-icon" aria-hidden="true">✓</span>
+          <strong>{{ productsRescued() }}</strong>
+          <small>productos rescatados</small>
+        </div>
+        <div class="impact-stat">
+          <strong>{{ formattedMoneySaved() }}</strong>
+          <small>ahorrados</small>
+        </div>
+      </section>
+
+      <nav class="profile-options" aria-label="Opciones de perfil">
+        <a class="profile-option" routerLink="/perfil/datos-personales">
+          <span class="option-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="3.5"/>
+              <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+            </svg>
+          </span>
+          <span>Datos personales</span>
+          <svg class="option-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7"/>
+          </svg>
+        </a>
+        <a class="profile-option" routerLink="/perfil/ubicacion">
+          <span class="option-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m3.5 6 5-2.5 7 2.5 5-2.5v14l-5 2.5-7-2.5-5 2.5V6Z"/>
+              <path d="M8.5 3.5v14M15.5 6v14"/>
+            </svg>
+          </span>
+          <span>Ubicación</span>
+          <svg class="option-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7"/>
+          </svg>
+        </a>
+        <a class="profile-option" routerLink="/perfil/notificaciones">
+          <span class="option-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+            </svg>
+          </span>
+          <span>Notificaciones</span>
+          <svg class="option-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7"/>
+          </svg>
+        </a>
+        <a class="profile-option" routerLink="/perfil/ayuda">
+          <span class="option-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="3.5"/>
+              <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+            </svg>
+          </span>
+          <span>Ayuda y soporte</span>
+          <svg class="option-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </nav>
+    } @else {
+      @if (isMerchant()) {
+        <section class="profile-hero" aria-label="Resumen del perfil del comercio">
+          <span class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="3.5"/>
+              <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+            </svg>
+          </span>
+          <h1>{{ displayName() }}</h1>
+          <p>Perfil de comercio</p>
+        </section>
+      }
+      @if (isConsumerHelp()) {
+        <section class="profile-card help-card" aria-labelledby="help-title">
+          <div class="card-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1.1-2 1.3-2 3M12 17.5v.1"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="help-title">Ayuda y soporte</h2>
+              <p>Respuestas rápidas para usar AprovechaYa.</p>
+            </div>
+          </div>
+          <div class="help-list">
+            <article>
+              <h3>¿Cómo reservo una oferta?</h3>
+              <p>Explora las ofertas, selecciona una y confirma la cantidad que quieres reservar.</p>
+            </article>
+            <article>
+              <h3>¿Dónde encuentro mis reservas?</h3>
+              <p>Abre la pestaña Reservas para consultar tus pedidos y sus códigos.</p>
+            </article>
+            <article>
+              <h3>¿Cómo contacto al comercio?</h3>
+              <p>Abre los detalles de la oferta para consultar la información del establecimiento.</p>
+            </article>
+          </div>
+        </section>
+      } @else if (isConsumerNotifications()) {
+        <section class="profile-card" aria-labelledby="notifications-title">
+          <div class="card-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="notifications-title">Notificaciones</h2>
+              <p>Elige si quieres recibir novedades y recordatorios.</p>
+            </div>
+          </div>
+          <label class="notification-setting">
+            <span>
+              <strong>Recibir notificaciones</strong>
+              <small>Nuevas ofertas de los comercios que marcas con corazón.</small>
+            </span>
+            <input
+              type="checkbox"
+              [checked]="notificationsEnabled()"
+              [disabled]="saving()"
+              (change)="updateNotifications($event)"
+            >
+          </label>
+          @if (!notificationsEnabled()) {
+            <p class="notifications-muted">
+              Las notificaciones están desactivadas. Actívalas para recibir ofertas nuevas de tus comercios favoritos.
+            </p>
+          }
+          @if (notificationItems().length === 0) {
+            <p class="empty-notifications">
+              Aún no hay ofertas nuevas de tus comercios favoritos. Marca con corazón una oferta para seguir su comercio.
+            </p>
+          } @else {
+            <div class="notification-list" aria-label="Ofertas nuevas de comercios favoritos">
+              @for (item of notificationItems(); track item.notification.id) {
+                <article
+                  class="notification-card"
+                  [class.unread]="item.unread"
+                >
+                  <a class="notification-link" [routerLink]="['/ofertas', item.offer.id]">
+                    <span class="notification-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="m20 13-7 7L4 11V4h7l9 9Z"/>
+                        <circle cx="8" cy="8" r="1"/>
+                      </svg>
+                    </span>
+                    <span class="notification-copy">
+                      <strong>Nueva oferta: {{ item.offer.nombre }}</strong>
+                      <small>{{ item.establishment.nombre }} · {{ formatNotificationDate(item.notification.fechaPublicacion) }}</small>
+                    </span>
+                    @if (item.unread) {
+                      <span class="new-indicator">Nueva</span>
+                    }
+                  </a>
+                  @if (item.unread) {
+                    <button
+                      class="mark-read-button"
+                      type="button"
+                      (click)="markNotificationRead(item.notification.id)"
+                    >Marcar leída</button>
+                  }
+                </article>
+              }
+            </div>
+          }
+          @if (formError()) {
+            <p class="feedback error-message" role="alert">{{ formError() }}</p>
+          }
+          @if (saveNotice()) {
+            <p class="feedback success-message" role="status">{{ saveNotice() }}</p>
+          }
+        </section>
+      } @else {
+        <section class="profile-card" aria-labelledby="profile-form-title">
+          <div class="card-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                @if (isMerchant()) {
+                  <path d="M4 10h16v10H4zM3 10l2-6h14l2 6M8 20v-6h8v6"/>
+                } @else if (profileSection === 'location') {
+                  <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="2.5"/>
+                } @else {
+                  <circle cx="12" cy="8" r="3.5"/>
+                  <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+                }
+              </svg>
+            </span>
+            <div>
+              <h2 id="profile-form-title">
+                {{ isMerchant()
+                  ? 'Datos del establecimiento'
+                  : profileSection === 'location' ? 'Ubicación' : 'Datos personales' }}
+              </h2>
+              <p>
+                {{ isMerchant()
+                  ? 'Mantén actualizada la información que ven tus clientes.'
+                  : profileSection === 'location'
+                    ? 'Actualiza tu ubicación o dirección de referencia.'
+                    : 'Edita la información de contacto de tu cuenta.' }}
+              </p>
+            </div>
+          </div>
+
+          @if (isMerchant()) {
+          <form class="profile-form" novalidate (submit)="saveProfile($event)">
+            <label class="field-group">
+              <span>Nombre del establecimiento</span>
+              <input
+                type="text"
+                name="establishmentName"
+                autocomplete="organization"
+                maxlength="100"
+                [value]="establishmentForm().nombre"
+                (input)="updateEstablishmentField('nombre', $event)"
+                required
+              >
+            </label>
+            <label class="field-group">
+              <span>Correo de contacto</span>
+              <input
+                type="email"
+                name="establishmentEmail"
+                autocomplete="email"
+                [value]="establishmentForm().correo"
+                (input)="updateEstablishmentField('correo', $event)"
+              >
+            </label>
+            <label class="field-group">
+              <span>Teléfono de contacto</span>
+              <input
+                type="tel"
+                name="establishmentPhone"
+                autocomplete="tel"
+                [value]="establishmentForm().telefono"
+                (input)="updateEstablishmentField('telefono', $event)"
+              >
+            </label>
+            <label class="field-group">
+              <span>Dirección</span>
+              <input
+                type="text"
+                name="establishmentAddress"
+                autocomplete="street-address"
+                maxlength="180"
+                [value]="establishmentForm().direccion"
+                (input)="updateEstablishmentField('direccion', $event)"
+                required
+              >
+            </label>
+            <button class="save-button" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </form>
+          } @else if (profileSection === 'location') {
+            <form class="profile-form" novalidate (submit)="saveProfile($event)">
+              <label class="field-group">
+                <span>Ubicación o dirección de referencia</span>
+                <input
+                  type="text"
+                  name="consumerAddress"
+                  autocomplete="street-address"
+                  maxlength="180"
+                  [value]="consumerForm().direccion"
+                  (input)="updateConsumerField('direccion', $event)"
+                  required
+                >
+              </label>
+              <button class="save-button" type="submit" [disabled]="saving()">
+                {{ saving() ? 'Guardando...' : 'Guardar ubicación' }}
+              </button>
+            </form>
+          } @else {
+          <form class="profile-form" novalidate (submit)="saveProfile($event)">
+            <label class="field-group">
+              <span>Nombre completo</span>
+              <input
+                type="text"
+                name="consumerName"
+                autocomplete="name"
+                maxlength="100"
+                [value]="consumerForm().nombre"
+                (input)="updateConsumerField('nombre', $event)"
+                required
+              >
+            </label>
+            <label class="field-group">
+              <span>Correo electrónico</span>
+              <input
+                type="email"
+                name="consumerEmail"
+                autocomplete="email"
+                [value]="consumerForm().correo"
+                (input)="updateConsumerField('correo', $event)"
+                required
+              >
+            </label>
+            <label class="field-group">
+              <span>Teléfono</span>
+              <input
+                type="tel"
+                name="consumerPhone"
+                autocomplete="tel"
+                [value]="consumerForm().telefono"
+                (input)="updateConsumerField('telefono', $event)"
+                required
+              >
+            </label>
+            <button class="save-button" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </form>
+          }
+
+          @if (formError()) {
+            <p class="feedback error-message" role="alert">{{ formError() }}</p>
+          }
+          @if (saveNotice()) {
+            <p class="feedback success-message" role="status">{{ saveNotice() }}</p>
+          }
+        </section>
+
+        @if (!isMerchant()) {
+          <p class="storage-note">
+            Los cambios se guardan en este dispositivo y quedan asociados a tu perfil.
+          </p>
+        }
+      }
+    }
+  </main>
+
+  <nav class="bottom-nav" [attr.aria-label]="isMerchant() ? 'Menú del comercio' : 'Menú principal'">
+    @if (isMerchant()) {
+      <div class="bottom-nav-inner">
+        <a class="nav-item" routerLink="/inicio">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 11 9-7 9 7M5.5 10v10h5v-6h3v6h5V10"/>
+          </svg>
+          <span>Inicio</span>
+        </a>
+        <a class="nav-item" routerLink="/inicio/entregas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3.5h12v17l-6-3-6 3v-17ZM9 8h6M9 11.5h6"/>
+          </svg>
+          <span>Entregas</span>
+        </a>
+        <a class="nav-item active" routerLink="/inicio/perfil" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+          </svg>
+          <span>Perfil</span>
+        </a>
+      </div>
+    } @else {
+      <div class="bottom-nav-inner">
+        <a class="nav-item" routerLink="/ofertas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 11 9-7 9 7M5.5 10v10h5v-6h3v6h5V10"/>
+          </svg>
+          <span>Explorar</span>
+        </a>
+        <a class="nav-item" routerLink="/reservas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3.5h12v17l-6-3-6 3v-17ZM9 8h6M9 11.5h6"/>
+          </svg>
+          <span>Reservas</span>
+        </a>
+        <a class="nav-item active" routerLink="/perfil" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
+          </svg>
+          <span>Perfil</span>
+        </a>
+      </div>
+    }
+  </nav>
+</div>
