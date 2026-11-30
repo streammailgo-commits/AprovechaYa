@@ -2,10 +2,20 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { JsonDataService } from '../../data/json-data.service';
-import type { Categoria, Establecimiento, Oferta, Perfil, Reserva } from '../../data/data.models';
+import { unreadOfferNotificationCount } from '../../data/notification.utils';
+import type {
+  Categoria,
+  Establecimiento,
+  NotificacionOferta,
+  Oferta,
+  Perfil,
+  Preferencia,
+  Reserva,
+} from '../../data/data.models';
+import { NotificationButtonComponent } from '../../shared/notification-button/notification-button.component';
 
 @Component({
-  imports: [RouterLink],
+  imports: [NotificationButtonComponent, RouterLink],
   selector: 'app-oferta-detalle-page',
   styleUrl: './oferta-detalle.page.scss',
   templateUrl: './oferta-detalle.page.html',
@@ -31,9 +41,14 @@ export class OfertaDetallePage {
   readonly establishment = signal<Establecimiento | null>(null);
   readonly consumer = signal<Perfil | null>(null);
   readonly reservations = signal<Reserva[]>([]);
+  readonly preferences = signal<Preferencia[]>([]);
+  readonly notifications = signal<NotificacionOferta[]>([]);
   readonly quantity = signal(1);
   readonly reservation = signal<Reserva | null>(null);
 
+  readonly unreadNotificationCount = computed(() =>
+    unreadOfferNotificationCount(this.consumer()?.id ?? null, this.preferences(), this.offers(), this.notifications()),
+  );
   readonly totalPrice = computed(() => (this.offer()?.precioOferta ?? 0) * this.quantity());
   readonly title = computed(() => {
     const offer = this.offer();
@@ -61,11 +76,15 @@ export class OfertaDetallePage {
       establishments: this.dataService.loadCollection('establecimientos'),
       profiles: this.dataService.loadCollection('perfiles'),
       reservations: this.dataService.loadCollection('reservas'),
+      preferences: this.dataService.loadCollection('preferencias'),
+      notifications: this.dataService.loadCollection('notificaciones'),
     }).subscribe({
       next: (data) => {
         this.categories.set(data.categories);
         this.offers.set(data.offers);
         this.reservations.set(data.reservations);
+        this.preferences.set(data.preferences);
+        this.notifications.set(data.notifications);
 
         const selectedOffer = data.offers.find((item) => item.id === offerId);
         if (!selectedOffer) {

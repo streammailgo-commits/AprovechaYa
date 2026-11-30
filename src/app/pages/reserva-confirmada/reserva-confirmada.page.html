@@ -1,4 +1,18 @@
 <main class="confirmation-page">
+  <header class="confirmation-header">
+    <div class="confirmation-header-inner">
+      <a class="brand" routerLink="/main" aria-label="AprovechaYa, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.5 5.2c-7.2.1-12.2 3-12.7 8.4-.2 2.2 1.1 3.8 3.3 3.8 5.2 0 9.1-5.6 9.4-12.2Z"/>
+            <path d="M7.8 18.1c2.4-3.2 5.2-5.8 8.5-8" fill="none" stroke="#edf9dc" stroke-linecap="round" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span>Aprovecha<span class="brand-accent">Ya</span></span>
+      </a>
+      <app-notification-button [unreadCount]="unreadNotificationCount()" />
+    </div>
+  </header>
   @if (loading()) {
     <p class="status-message" role="status">Cargando confirmación...</p>
   } @else if (loadError()) {

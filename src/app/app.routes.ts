@@ -21,6 +21,36 @@ export const routes: Routes = [
     path: 'inicio/entregas',
     loadComponent: () => import('./pages/entregas/entregas.page').then((module) => module.EntregasPage),
   },
+  {
+    path: 'inicio/perfil',
+    loadComponent: () => import('./pages/perfil/perfil.page').then((module) => module.PerfilPage),
+    data: { profileType: 'comerciante' },
+  },
+  {
+    path: 'perfil/datos-personales',
+    loadComponent: () => import('./pages/perfil/perfil.page').then((module) => module.PerfilPage),
+    data: { profileType: 'consumidor', profileSection: 'personal' },
+  },
+  {
+    path: 'perfil/ubicacion',
+    loadComponent: () => import('./pages/perfil/perfil.page').then((module) => module.PerfilPage),
+    data: { profileType: 'consumidor', profileSection: 'location' },
+  },
+  {
+    path: 'perfil/notificaciones',
+    loadComponent: () => import('./pages/perfil/perfil.page').then((module) => module.PerfilPage),
+    data: { profileType: 'consumidor', profileSection: 'notifications' },
+  },
+  {
+    path: 'perfil/ayuda',
+    loadComponent: () => import('./pages/perfil/perfil.page').then((module) => module.PerfilPage),
+    data: { profileType: 'consumidor', profileSection: 'help' },
+  },
+  {
+    path: 'perfil',
+    loadComponent: () => import('./pages/perfil/perfil.page').then((module) => module.PerfilPage),
+    data: { profileType: 'consumidor', profileSection: 'overview' },
+  },
   { path: 'inicio', component: InicioPage },
   { path: 'ofertas/:offerId', component: OfertaDetallePage },
   { path: 'ofertas', component: OfertasPage },

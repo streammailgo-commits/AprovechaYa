@@ -8,7 +8,9 @@ Los datos iniciales están en `src/assets/data/` y se copian al paquete web/móv
 
 Los cambios guardados por la aplicación se almacenan en LocalStorage del dispositivo y prevalecen sobre los JSON iniciales. Este almacenamiento es local a cada navegador o instalación; no sincroniza datos entre usuarios ni dispositivos y no modifica los archivos incluidos en el paquete. Para reiniciar una colección, elimina su clave `aprovechaya:<colección>` del almacenamiento local.
 
-`preferencias.json` empieza vacío; el tipo `Preferencia` define una estructura inicial por perfil con categorías favoritas, ofertas favoritas y notificaciones. La página de ofertas guarda los favoritos en LocalStorage mediante el servicio JSON.
+`preferencias.json` empieza vacío; el tipo `Preferencia` define una estructura por perfil con categorías favoritas, ofertas favoritas, establecimientos favoritos y el ajuste de notificaciones. Al marcar una oferta con corazón también se sigue su establecimiento; al quitar el último favorito de ese comercio se deja de seguir.
+
+`consumidores.json` contiene los datos de contacto y ubicación del consumidor asociados por `perfilId`. El módulo `/perfil` presenta su resumen y accesos; `/perfil/datos-personales` y `/perfil/ubicacion` permiten editar sus datos, mientras `/perfil/notificaciones` muestra las ofertas nuevas de los establecimientos favoritos y permite desactivar los avisos. Al publicar una oferta se registra un evento en `notificaciones.json`; el comercio solo aparece en el perfil de consumidores que lo siguen. `/inicio/perfil` conserva el formulario del comercio para editar el nombre, contacto y dirección de su establecimiento. Los cambios se guardan en LocalStorage y prevalecen sobre los JSON iniciales.
 
 ## Navegación de ofertas
 

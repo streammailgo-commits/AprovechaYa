@@ -12,6 +12,8 @@ describe('OfertaDetallePage', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('aprovechaya:preferencias', JSON.stringify([]));
+    localStorage.setItem('aprovechaya:notificaciones', JSON.stringify([]));
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
     });

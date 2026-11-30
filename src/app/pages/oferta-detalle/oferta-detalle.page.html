@@ -10,7 +10,7 @@
       <a class="brand" routerLink="/main" aria-label="AprovechaYa, inicio">
         <span>Aprovecha<span class="brand-accent">Ya</span></span>
       </a>
-      <span class="header-spacer" aria-hidden="true"></span>
+      <app-notification-button [unreadCount]="unreadNotificationCount()" />
     </div>
   </header>
 

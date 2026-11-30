@@ -23,7 +23,7 @@
 }
 
 .offers-header {
-  height: 72px;
+  height: 64px;
   background: #fff;
   border-bottom: 1px solid #e8ede7;
 }
@@ -76,6 +76,12 @@
   background: #fff;
   color: #173330;
   text-decoration: none;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .home-button svg {

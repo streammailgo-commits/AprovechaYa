@@ -8,6 +8,8 @@ import { ReservaConfirmadaPage } from './reserva-confirmada.page';
 describe('ReservaConfirmadaPage', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('aprovechaya:preferencias', JSON.stringify([]));
+    localStorage.setItem('aprovechaya:notificaciones', JSON.stringify([]));
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideRouter(routes)],
     });

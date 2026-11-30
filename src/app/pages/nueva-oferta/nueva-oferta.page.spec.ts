@@ -3,7 +3,13 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { Categoria, Establecimiento, Oferta, Perfil } from '../../data/data.models';
+import type {
+  Categoria,
+  Establecimiento,
+  NotificacionOferta,
+  Oferta,
+  Perfil,
+} from '../../data/data.models';
 import { routes } from '../../app.routes';
 import { NuevaOfertaPage } from './nueva-oferta.page';
 
@@ -45,6 +51,7 @@ describe('NuevaOfertaPage', () => {
     localStorage.setItem('aprovechaya:categorias', JSON.stringify(categories));
     localStorage.setItem('aprovechaya:ofertas', JSON.stringify(offers));
     localStorage.setItem('aprovechaya:reservas', JSON.stringify([]));
+    localStorage.setItem('aprovechaya:notificaciones', JSON.stringify([]));
   });
 
   afterEach(() => {
@@ -82,6 +89,17 @@ describe('NuevaOfertaPage', () => {
       imagen: '',
       estado: 'publicada',
     });
+    const savedNotifications = JSON.parse(
+      localStorage.getItem('aprovechaya:notificaciones') ?? '[]',
+    ) as NotificacionOferta[];
+    expect(savedNotifications).toHaveLength(1);
+    expect(savedNotifications[0]).toMatchObject({
+      id: 'NOT001',
+      ofertaId: 'OFE003',
+      establecimientoId: 'EST001',
+      leidaPor: [],
+    });
+    expect(Number.isNaN(Date.parse(savedNotifications[0].fechaPublicacion))).toBe(false);
   });
 
   it('does not publish an offer when its reduced price is not lower than the original', async () => {
@@ -131,5 +149,6 @@ describe('NuevaOfertaPage', () => {
       precioOferta: 12000,
       cantidadDisponible: 5,
     });
+    expect(JSON.parse(localStorage.getItem('aprovechaya:notificaciones') ?? '[]')).toEqual([]);
   });
 });

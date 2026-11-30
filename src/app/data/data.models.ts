@@ -8,11 +8,20 @@ export interface Establecimiento {
   id: string;
   perfilId: string;
   nombre: string;
+  correo?: string;
+  telefono?: string;
   ubicacion: {
     direccion: string;
     latitud: number;
     longitud: number;
   };
+}
+
+export interface Consumidor {
+  perfilId: string;
+  correo: string;
+  telefono: string;
+  direccion: string;
 }
 
 export interface Categoria {
@@ -49,14 +58,25 @@ export interface Preferencia {
   perfilId: string;
   categoriasFavoritas: string[];
   ofertasFavoritas: string[];
+  establecimientosFavoritos?: string[];
   notificacionesActivas: boolean;
+}
+
+export interface NotificacionOferta {
+  id: string;
+  ofertaId: string;
+  establecimientoId: string;
+  fechaPublicacion: string;
+  leidaPor: string[];
 }
 
 export interface DatosAplicacion {
   perfiles: Perfil[];
+  consumidores: Consumidor[];
   establecimientos: Establecimiento[];
   categorias: Categoria[];
   ofertas: Oferta[];
   reservas: Reserva[];
   preferencias: Preferencia[];
+  notificaciones: NotificacionOferta[];
 }

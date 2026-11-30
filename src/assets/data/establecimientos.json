@@ -3,6 +3,8 @@
     "id": "EST001",
     "perfilId": "PER002",
     "nombre": "Panadería El Trigal",
+    "correo": "contacto@eltrigal.example",
+    "telefono": "+57 300 000 0000",
     "ubicacion": {
       "direccion": "Calle 10 # 20-30",
       "latitud": 4.60971,

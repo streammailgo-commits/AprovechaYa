@@ -2,10 +2,19 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { JsonDataService } from '../../data/json-data.service';
-import type { Categoria, Establecimiento, Oferta, Reserva } from '../../data/data.models';
+import { unreadOfferNotificationCount } from '../../data/notification.utils';
+import type {
+  Categoria,
+  Establecimiento,
+  NotificacionOferta,
+  Oferta,
+  Preferencia,
+  Reserva,
+} from '../../data/data.models';
+import { NotificationButtonComponent } from '../../shared/notification-button/notification-button.component';
 
 @Component({
-  imports: [RouterLink],
+  imports: [NotificationButtonComponent, RouterLink],
   selector: 'app-reserva-confirmada-page',
   styleUrl: './reserva-confirmada.page.scss',
   templateUrl: './reserva-confirmada.page.html',
@@ -17,11 +26,22 @@ export class ReservaConfirmadaPage {
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly imageUnavailable = signal(false);
+  readonly offers = signal<Oferta[]>([]);
   readonly reservation = signal<Reserva | null>(null);
   readonly offer = signal<Oferta | null>(null);
   readonly establishment = signal<Establecimiento | null>(null);
   readonly categories = signal<Categoria[]>([]);
+  readonly preferences = signal<Preferencia[]>([]);
+  readonly notifications = signal<NotificacionOferta[]>([]);
 
+  readonly unreadNotificationCount = computed(() =>
+    unreadOfferNotificationCount(
+      this.reservation()?.consumidorId ?? null,
+      this.preferences(),
+      this.offers(),
+      this.notifications(),
+    ),
+  );
   readonly offerTitle = computed(() => {
     const offer = this.offer();
     if (!offer) {
@@ -70,9 +90,14 @@ export class ReservaConfirmadaPage {
       offers: this.dataService.loadCollection('ofertas'),
       establishments: this.dataService.loadCollection('establecimientos'),
       categories: this.dataService.loadCollection('categorias'),
+      preferences: this.dataService.loadCollection('preferencias'),
+      notifications: this.dataService.loadCollection('notificaciones'),
     }).subscribe({
       next: (data) => {
         this.categories.set(data.categories);
+        this.offers.set(data.offers);
+        this.preferences.set(data.preferences);
+        this.notifications.set(data.notifications);
         const reservation = data.reservations.find((item) => item.id === reservationId);
         if (!reservation) {
           this.loadError.set('No encontramos esta reserva en este dispositivo.');

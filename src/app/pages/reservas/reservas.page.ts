@@ -2,7 +2,15 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { JsonDataService } from '../../data/json-data.service';
-import type { Establecimiento, Oferta, Reserva } from '../../data/data.models';
+import { unreadOfferNotificationCount } from '../../data/notification.utils';
+import type {
+  Establecimiento,
+  NotificacionOferta,
+  Oferta,
+  Preferencia,
+  Reserva,
+} from '../../data/data.models';
+import { NotificationButtonComponent } from '../../shared/notification-button/notification-button.component';
 
 interface ReservaVista {
   reserva: Reserva;
@@ -11,7 +19,7 @@ interface ReservaVista {
 }
 
 @Component({
-  imports: [RouterLink],
+  imports: [NotificationButtonComponent, RouterLink],
   selector: 'app-reservas-page',
   styleUrl: './reservas.page.scss',
   templateUrl: './reservas.page.html',
@@ -34,8 +42,13 @@ export class ReservasPage {
   readonly reservations = signal<Reserva[]>([]);
   readonly offers = signal<Oferta[]>([]);
   readonly establishments = signal<Establecimiento[]>([]);
+  readonly preferences = signal<Preferencia[]>([]);
+  readonly notifications = signal<NotificacionOferta[]>([]);
   readonly consumerId = signal<string | null>(null);
 
+  readonly unreadNotificationCount = computed(() =>
+    unreadOfferNotificationCount(this.consumerId(), this.preferences(), this.offers(), this.notifications()),
+  );
   readonly reservationViews = computed<ReservaVista[]>(() => {
     const offers = this.offers();
     const establishments = this.establishments();
@@ -70,11 +83,15 @@ export class ReservasPage {
       offers: this.dataService.loadCollection('ofertas'),
       establishments: this.dataService.loadCollection('establecimientos'),
       profiles: this.dataService.loadCollection('perfiles'),
+      preferences: this.dataService.loadCollection('preferencias'),
+      notifications: this.dataService.loadCollection('notificaciones'),
     }).subscribe({
       next: (data) => {
         this.reservations.set(data.reservations);
         this.offers.set(data.offers);
         this.establishments.set(data.establishments);
+        this.preferences.set(data.preferences);
+        this.notifications.set(data.notifications);
         const consumer = data.profiles.find((profile) => profile.tipo === 'consumidor');
         if (!consumer) {
           this.loadError.set('No hay un perfil consumidor en perfiles.json para mostrar tus reservas.');

@@ -11,14 +11,65 @@
 }
 
 .confirmation-page {
+  position: relative;
   min-height: 100dvh;
-  padding: 28px 16px;
+  padding: 80px 16px 28px;
   display: grid;
   place-items: center;
   background:
     radial-gradient(ellipse at 50% 20%, rgba(232, 244, 211, 0.62), transparent 44%),
     #fbfaf6;
   box-sizing: border-box;
+}
+
+.confirmation-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 64px;
+  border-bottom: 1px solid #e8ede7;
+  background: #fff;
+}
+
+.confirmation-header-inner {
+  width: min(1120px, calc(100% - 40px));
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #18312e;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #c8f578;
+  color: #28563a;
+}
+
+.brand-mark svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+
+.brand-accent {
+  color: #e55f52;
 }
 
 .confirmation-content {
@@ -262,7 +313,11 @@ h1 {
 
 @media (max-width: 390px) {
   .confirmation-page {
-    padding: 20px 14px;
+    padding: 80px 14px 20px;
+  }
+
+  .confirmation-header-inner {
+    width: calc(100% - 28px);
   }
 
   .success-icon {

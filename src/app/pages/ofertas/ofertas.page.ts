@@ -2,7 +2,16 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { JsonDataService } from '../../data/json-data.service';
-import type { Categoria, Establecimiento, Oferta, Perfil, Preferencia } from '../../data/data.models';
+import { unreadOfferNotificationCount } from '../../data/notification.utils';
+import type {
+  Categoria,
+  Establecimiento,
+  NotificacionOferta,
+  Oferta,
+  Perfil,
+  Preferencia,
+} from '../../data/data.models';
+import { NotificationButtonComponent } from '../../shared/notification-button/notification-button.component';
 
 interface OfertaLista extends Oferta {
   nombreEstablecimiento: string;
@@ -10,7 +19,7 @@ interface OfertaLista extends Oferta {
 }
 
 @Component({
-  imports: [RouterLink],
+  imports: [NotificationButtonComponent, RouterLink],
   selector: 'app-ofertas-page',
   styleUrl: './ofertas.page.scss',
   templateUrl: './ofertas.page.html',
@@ -25,11 +34,13 @@ export class OfertasPage {
 
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly actionError = signal<string | null>(null);
   readonly categories = signal<Categoria[]>([]);
   readonly offers = signal<Oferta[]>([]);
   readonly establishments = signal<Establecimiento[]>([]);
   readonly profiles = signal<Perfil[]>([]);
   readonly preferences = signal<Preferencia[]>([]);
+  readonly notifications = signal<NotificacionOferta[]>([]);
   readonly selectedCategoryId = signal<string | null>(null);
   readonly searchTerm = signal('');
   readonly unavailableImages = signal(new Set<string>());
@@ -44,6 +55,20 @@ export class OfertasPage {
     const consumer = this.profiles().find((profile) => profile.tipo === 'consumidor');
     return this.preferences().find((preference) => preference.perfilId === consumer?.id)?.ofertasFavoritas ?? [];
   });
+  readonly favoriteEstablishmentIds = computed(() => {
+    const consumer = this.profiles().find((profile) => profile.tipo === 'consumidor');
+    const preference = this.preferences().find((item) => item.perfilId === consumer?.id);
+    return preference?.establecimientosFavoritos
+      ?? this.establishmentIdsForOffers(preference?.ofertasFavoritas ?? []);
+  });
+  readonly unreadNotificationCount = computed(() =>
+    unreadOfferNotificationCount(
+      this.profiles().find((profile) => profile.tipo === 'consumidor')?.id ?? null,
+      this.preferences(),
+      this.offers(),
+      this.notifications(),
+    ),
+  );
   readonly visibleOffers = computed<OfertaLista[]>(() => {
     const categoryId = this.selectedCategoryId();
     const query = this.searchTerm().trim().toLocaleLowerCase('es');
@@ -73,6 +98,7 @@ export class OfertasPage {
       establishments: this.dataService.loadCollection('establecimientos'),
       profiles: this.dataService.loadCollection('perfiles'),
       preferences: this.dataService.loadCollection('preferencias'),
+      notifications: this.dataService.loadCollection('notificaciones'),
     }).subscribe({
       next: (data) => {
         this.categories.set(data.categories);
@@ -80,6 +106,7 @@ export class OfertasPage {
         this.establishments.set(data.establishments);
         this.profiles.set(data.profiles);
         this.preferences.set(data.preferences);
+        this.notifications.set(data.notifications);
         this.loading.set(false);
       },
       error: (error: unknown) => {
@@ -127,16 +154,55 @@ export class OfertasPage {
       perfilId: consumer.id,
       categoriasFavoritas: [],
       ofertasFavoritas: [],
+      establecimientosFavoritos: [],
       notificacionesActivas: true,
     };
-    const favorites = current.ofertasFavoritas.includes(offerId)
+    const removingFavorite = current.ofertasFavoritas.includes(offerId);
+    const favorites = removingFavorite
       ? current.ofertasFavoritas.filter((id) => id !== offerId)
       : [...current.ofertasFavoritas, offerId];
-    const updated: Preferencia = { ...current, ofertasFavoritas: favorites };
+    const offer = this.offers().find((item) => item.id === offerId);
+    const followedEstablishments = new Set(
+      current.establecimientosFavoritos ?? this.establishmentIdsForOffers(current.ofertasFavoritas),
+    );
+    if (offer) {
+      if (removingFavorite) {
+        const hasOtherFavoriteFromEstablishment = favorites.some(
+          (favoriteId) => this.offers().some(
+            (item) => item.id === favoriteId && item.establecimientoId === offer.establecimientoId,
+          ),
+        );
+        if (!hasOtherFavoriteFromEstablishment) {
+          followedEstablishments.delete(offer.establecimientoId);
+        }
+      } else {
+        followedEstablishments.add(offer.establecimientoId);
+      }
+    }
+    const updated: Preferencia = {
+      ...current,
+      ofertasFavoritas: favorites,
+      establecimientosFavoritos: [...followedEstablishments],
+    };
     const next = [...this.preferences().filter((preference) => preference.perfilId !== consumer.id), updated];
 
-    this.dataService.saveCollection('preferencias', next);
-    this.preferences.set(next);
+    try {
+      this.dataService.saveCollection('preferencias', next);
+      this.preferences.set(next);
+      this.actionError.set(null);
+    } catch (error: unknown) {
+      console.error('No se pudo guardar la preferencia de la oferta.', error);
+      this.actionError.set('No pudimos guardar este favorito. Intenta nuevamente.');
+    }
+  }
+
+  private establishmentIdsForOffers(offerIds: string[]): string[] {
+    return [...new Set(
+      offerIds.flatMap((id) => {
+        const offer = this.offers().find((item) => item.id === id);
+        return offer ? [offer.establecimientoId] : [];
+      }),
+    )];
   }
 
   markImageUnavailable(offerId: string): void {

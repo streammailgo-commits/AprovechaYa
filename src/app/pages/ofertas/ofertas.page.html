@@ -10,11 +10,14 @@
         </span>
         <span>Aprovecha<span class="brand-accent">Ya</span></span>
       </a>
-      <a class="home-button" routerLink="/main" aria-label="Ir al inicio" title="Ir al inicio">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M10 3H5v18h5M14 8l5 4-5 4M19 12H9"/>
-        </svg>
-      </a>
+      <div class="header-actions">
+        <app-notification-button [unreadCount]="unreadNotificationCount()" />
+        <a class="home-button" routerLink="/main" aria-label="Ir al inicio" title="Ir al inicio">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 3H5v18h5M14 8l5 4-5 4M19 12H9"/>
+          </svg>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -83,6 +86,10 @@
       }
     </nav>
 
+    @if (actionError()) {
+      <p class="status-message error-message" role="alert">{{ actionError() }}</p>
+    }
+
     <section class="offers-section" aria-labelledby="offers-title">
       <div class="section-heading">
         <h2 id="offers-title">Ofertas cerca de ti</h2>
@@ -133,6 +140,7 @@
                   [class.is-favorite]="isFavorite(offer.id)"
                   [attr.aria-pressed]="isFavorite(offer.id)"
                   [attr.aria-label]="isFavorite(offer.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'"
+                  title="Al guardar esta oferta también recibirás novedades de este comercio."
                   type="button"
                   (click)="toggleFavorite(offer.id)"
                 >
@@ -185,13 +193,13 @@
         </svg>
         <span>Reservas</span>
       </a>
-      <button class="nav-item" type="button" disabled>
+      <a class="nav-item" routerLink="/perfil">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="8" r="3.5"/>
           <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/>
         </svg>
         <span>Perfil</span>
-      </button>
+      </a>
     </div>
   </nav>
 </div>

@@ -13,11 +13,13 @@ export class JsonDataService {
   loadAll(): Observable<DatosAplicacion> {
     return forkJoin({
       perfiles: this.loadCollection('perfiles'),
+      consumidores: this.loadCollection('consumidores'),
       establecimientos: this.loadCollection('establecimientos'),
       categorias: this.loadCollection('categorias'),
       ofertas: this.loadCollection('ofertas'),
       reservas: this.loadCollection('reservas'),
       preferencias: this.loadCollection('preferencias'),
+      notificaciones: this.loadCollection('notificaciones'),
     });
   }
 

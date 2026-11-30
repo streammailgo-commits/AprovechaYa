@@ -2,7 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { JsonDataService } from '../../data/json-data.service';
-import type { Categoria, Establecimiento, Oferta, Perfil } from '../../data/data.models';
+import type {
+  Categoria,
+  Establecimiento,
+  NotificacionOferta,
+  Oferta,
+  Perfil,
+} from '../../data/data.models';
 
 interface OfertaForm {
   nombre: string;
@@ -47,6 +53,7 @@ export class NuevaOfertaPage {
   readonly editingOfferId = signal<string | null>(null);
   readonly categories = signal<Categoria[]>([]);
   readonly offers = signal<Oferta[]>([]);
+  readonly notifications = signal<NotificacionOferta[]>([]);
   readonly establishment = signal<Establecimiento | null>(null);
   readonly imagePreview = signal<string | null>(null);
   readonly imagePreviewUnavailable = signal(false);
@@ -57,11 +64,13 @@ export class NuevaOfertaPage {
       categories: this.dataService.loadCollection('categorias'),
       establishments: this.dataService.loadCollection('establecimientos'),
       offers: this.dataService.loadCollection('ofertas'),
+      notifications: this.dataService.loadCollection('notificaciones'),
       profiles: this.dataService.loadCollection('perfiles'),
     }).subscribe({
       next: (data) => {
         this.categories.set(data.categories);
         this.offers.set(data.offers);
+        this.notifications.set(data.notifications);
         const merchant = data.profiles.find((profile) => profile.tipo === 'comerciante');
         const establishment = data.establishments.find((item) => item.perfilId === merchant?.id) ?? null;
 
@@ -240,15 +249,40 @@ export class NuevaOfertaPage {
     const nextOffers = existingOffer
       ? this.offers().map((current) => current.id === existingOffer.id ? offer : current)
       : [...this.offers(), offer];
+    const newNotification: NotificacionOferta | null = existingOffer
+      ? null
+      : {
+        id: this.nextNotificationId(),
+        ofertaId: offer.id,
+        establecimientoId: establishment.id,
+        fechaPublicacion: new Date().toISOString(),
+        leidaPor: [],
+      };
+    const nextNotifications = newNotification
+      ? [...this.notifications(), newNotification]
+      : this.notifications();
 
     this.formError.set(null);
     this.saving.set(true);
+    let notificationsSaved = false;
     try {
+      if (newNotification) {
+        this.dataService.saveCollection('notificaciones', nextNotifications);
+        notificationsSaved = true;
+      }
       this.dataService.saveCollection('ofertas', nextOffers);
       this.offers.set(nextOffers);
+      this.notifications.set(nextNotifications);
       this.published.set(true);
     } catch (error: unknown) {
       console.error('No se pudo guardar la oferta en el almacenamiento local.', error);
+      if (notificationsSaved) {
+        try {
+          this.dataService.saveCollection('notificaciones', this.notifications());
+        } catch (rollbackError: unknown) {
+          console.error('No se pudo revertir la notificación de oferta después del error.', rollbackError);
+        }
+      }
       this.formError.set('No pudimos guardar la oferta en este dispositivo. Intenta nuevamente.');
       this.saving.set(false);
       return;
@@ -274,5 +308,14 @@ export class NuevaOfertaPage {
     }, 0);
 
     return `OFE${String(lastNumber + 1).padStart(3, '0')}`;
+  }
+
+  private nextNotificationId(): string {
+    const lastNumber = this.notifications().reduce((highest, notification) => {
+      const match = /^NOT(\d+)$/.exec(notification.id);
+      return match ? Math.max(highest, Number(match[1])) : highest;
+    }, 0);
+
+    return `NOT${String(lastNumber + 1).padStart(3, '0')}`;
   }
 }

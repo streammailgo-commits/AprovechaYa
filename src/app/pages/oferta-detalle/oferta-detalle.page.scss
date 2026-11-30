@@ -18,7 +18,7 @@
 }
 
 .detail-header {
-  height: 62px;
+  height: 64px;
   border-bottom: 1px solid #e8ede7;
   background: #fff;
 }
@@ -30,6 +30,10 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+}
+
+.detail-header-inner app-notification-button {
+  justify-self: end;
 }
 
 .back-link,
