@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { forkJoin, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import type { DatosAplicacion, Oferta, Reserva } from './data.models';
 
 type Coleccion = keyof DatosAplicacion;
@@ -9,19 +9,6 @@ type Coleccion = keyof DatosAplicacion;
 export class JsonDataService {
   private readonly http = inject(HttpClient);
   private readonly storagePrefix = 'aprovechaya:';
-
-  loadAll(): Observable<DatosAplicacion> {
-    return forkJoin({
-      perfiles: this.loadCollection('perfiles'),
-      consumidores: this.loadCollection('consumidores'),
-      establecimientos: this.loadCollection('establecimientos'),
-      categorias: this.loadCollection('categorias'),
-      ofertas: this.loadCollection('ofertas'),
-      reservas: this.loadCollection('reservas'),
-      preferencias: this.loadCollection('preferencias'),
-      notificaciones: this.loadCollection('notificaciones'),
-    });
-  }
 
   loadCollection<K extends Coleccion>(collection: K): Observable<DatosAplicacion[K]> {
     const stored = this.readStoredCollection(collection);
